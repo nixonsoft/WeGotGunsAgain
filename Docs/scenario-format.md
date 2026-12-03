@@ -24,7 +24,7 @@
 | `bg` | `{"op":"bg","id":"counsel"}` | 背景を変える |
 | `show` | `{"op":"show","target":"mashiro","pos":"center","face":"smile"}` | 立ち絵を出す。`pos` は `left` `center` `right` `high`（見上げる位置）。`face` は表情差分の画像名 |
 | `hide` | `{"op":"hide","target":"mashiro"}` | 立ち絵を消す。`target` を省くと全員 |
-| `say` | `{"op":"say","speaker":"mashiro","text":"……"}` | 台詞。`speaker` はキャラIDか表示名（`"理人"`など）。省くと地の文 |
+| `say` | `{"op":"say","speaker":"mashiro","text":"……"}` | 台詞。`speaker` はキャラIDか表示名（`"理人"`など）。省くと地の文。`variants` で口調を変えられる（下の例） |
 | `choice` | 下の例 | 選択肢 |
 | `label` | `{"op":"label","id":"c1_end"}` | 飛び先の目印 |
 | `jump` | `{"op":"jump","jump":"c1_end"}` | ラベルへ飛ぶ |
@@ -52,6 +52,17 @@
 ]}
 ```
 
+### say の口調の変化（variants）
+
+```json
+{"op":"say","speaker":"mashiro","text":"……はい。では、また来ます。","variants":[
+  {"var":"mashiro_trust","cmp":">=","value":40,"text":"じゃ、また来るね。先生。"},
+  {"var":"mashiro_trust","cmp":">=","value":20,"text":"……ふふ。じゃあ、また来ますね。"}
+]}
+```
+
+上から順に見て、最初に条件が合った台詞を使います。合わなければ `text`。信頼が高い順に書いてください。真白は序盤は敬語で、信頼が育つにつれて崩れていく想定です。
+
 ### item
 
 ```json
@@ -62,6 +73,19 @@
 ```
 
 `"*"` はその他すべての品。使わなかったときと、反応を書いていない品は `defaultJump` へ飛びます。アイテム自体は `Assets/Resources/Data/items.json` で定義します。
+
+### アイテムのロック
+
+`items.json` の品に `unlockVar` を書くと、その変数が `unlockValue` 以上になるまで使えません（持ち物には出ますが、`lockedText` の言葉が出て選べません）。中盤で信頼が育ったら、シナリオ側で解放します。
+
+```json
+{"op":"if","var":"mashiro_trust","cmp":">=","value":40,"jump":"open_cards"},
+...
+{"op":"label","id":"open_cards"},
+{"op":"set","var":"unlock_cards","value":1}
+```
+
+序章では、トランプ・食事券・検査票の3つともロックしたままです。
 
 ### sns
 
@@ -87,7 +111,8 @@
 
 | 名前 | 意味 |
 | --- | --- |
-| `mashiro_trust` | 真白の親密度 |
+| `mashiro_trust` | 真白の親密度（20以上で別れ際の口調が少しやわらぐ） |
 | `mashiro_mine` | 真白の地雷（煙草を咎める）を踏んだ回数 |
 | `mashiro_mask` | 真白の明るさを額面どおりに受け取った回数 |
 | `assistant_trust` | 助手からの信頼度 |
+| `unlock_cards` `unlock_meal` `unlock_report` | アイテムの解放（序章ではすべて0） |

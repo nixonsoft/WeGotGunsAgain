@@ -58,6 +58,16 @@ namespace WGGA.Data
         public ItemReaction[] items; // item: 品ごとの反応
         public Post[] posts;       // sns の投稿
         public FrontSet[] fronts;  // war: 戦線の状況を変える
+        public TextVariant[] variants; // say: 条件で台詞を差し替える（上から順に最初に合ったもの）
+    }
+
+    [Serializable]
+    public class TextVariant
+    {
+        public string var;
+        public string cmp;
+        public int value;
+        public string text;
     }
 
     [Serializable]
@@ -118,5 +128,8 @@ namespace WGGA.Data
         public string name;
         public string kind; // 交流 / 記録 / 記憶の品 / 薬
         public string desc;
+        public string unlockVar;   // この変数が unlockValue 以上になるまで使えない（空なら最初から使える）
+        public int unlockValue;    // 0 のときは 1 として扱う
+        public string lockedText;  // 使えない間に出す言葉
     }
 }

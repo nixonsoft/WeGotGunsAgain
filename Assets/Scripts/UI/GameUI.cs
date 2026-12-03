@@ -522,7 +522,14 @@ namespace WGGA.UI
                 UIFactory.Label(row.transform, def != null ? $"{def.name}　〔{def.kind}〕" : itemId, 32, UIFactory.Ink);
                 if (def != null && !string.IsNullOrEmpty(def.desc))
                     UIFactory.Label(row.transform, def.desc, 26, UIFactory.Dim);
-                if (selectable)
+                bool usable = IsItemUsable(def);
+                if (!usable)
+                {
+                    // 信頼が育つまでは使えない。数値は出さず、言葉だけで知らせる。
+                    string why = def != null && !string.IsNullOrEmpty(def.lockedText) ? def.lockedText : "今はまだ、使える雰囲気ではない。";
+                    UIFactory.Label(row.transform, "（" + why + "）", 26, new Color(0.75f, 0.55f, 0.35f));
+                }
+                else if (selectable)
                 {
                     string captured = itemId;
                     UIFactory.Size(UIFactory.Btn(row.transform, "これを使う", 28, () => { result.value = captured; done = true; }, UIFactory.Accent, Color.white), 64);
@@ -532,6 +539,12 @@ namespace WGGA.UI
             FooterButton(panel, selectable ? "使わない" : "閉じる", () => done = true);
             while (!done) yield return null;
             CloseModal(root);
+        }
+
+        public bool IsItemUsable(ItemDef def)
+        {
+            if (def == null || string.IsNullOrEmpty(def.unlockVar)) return true;
+            return state.Get(def.unlockVar) >= Mathf.Max(1, def.unlockValue);
         }
 
         // ───────── SNS ─────────
