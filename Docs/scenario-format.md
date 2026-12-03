@@ -1,0 +1,93 @@
+# シナリオJSONの書き方
+
+シナリオは `Assets/Resources/Scenario/` の JSON です。上から順に `commands` の命令を実行します。Unity を開いたまま JSON を書き換えて、もう一度再生すれば反映されます。
+
+## ファイルの形
+
+```json
+{
+  "id": "prologue",
+  "title": "序章　着任",
+  "backgrounds": [ { "id": "counsel", "name": "カウンセリング室　夕方", "color": "#8a6a52", "accent": "#4e3c30" } ],
+  "characters":  [ { "id": "mashiro", "name": "真白", "bodyColor": "#1f2a44", "hairColor": "#141416", "skinColor": "#f0dccb", "longHair": true, "student": true } ],
+  "commands": [ ... ]
+}
+```
+
+`color` などの色は、画像素材がないときの仮の図形に使います。
+
+## 命令の一覧
+
+| op | 書き方の例 | 内容 |
+| --- | --- | --- |
+| `chapter` | `{"op":"chapter","title":"序章　着任","text":"副題"}` | 黒い章扉を出す |
+| `bg` | `{"op":"bg","id":"counsel"}` | 背景を変える |
+| `show` | `{"op":"show","target":"mashiro","pos":"center","face":"smile"}` | 立ち絵を出す。`pos` は `left` `center` `right` `high`（見上げる位置）。`face` は表情差分の画像名 |
+| `hide` | `{"op":"hide","target":"mashiro"}` | 立ち絵を消す。`target` を省くと全員 |
+| `say` | `{"op":"say","speaker":"mashiro","text":"……"}` | 台詞。`speaker` はキャラIDか表示名（`"理人"`など）。省くと地の文 |
+| `choice` | 下の例 | 選択肢 |
+| `label` | `{"op":"label","id":"c1_end"}` | 飛び先の目印 |
+| `jump` | `{"op":"jump","jump":"c1_end"}` | ラベルへ飛ぶ |
+| `set` / `add` | `{"op":"add","var":"mashiro_trust","value":5}` | 隠し数値を変える（画面には出ない） |
+| `if` | `{"op":"if","var":"mashiro_trust","cmp":">=","value":10,"jump":"open"}` | 条件が合えば飛ぶ。`cmp` は `>=` `>` `<=` `<` `==` `!=` |
+| `give` | `{"op":"give","id":"cards"}` | アイテムを持たせる |
+| `item` | 下の例 | アイテムを使う場面 |
+| `unlock` | `{"op":"unlock","id":"karte"}` | 右上のメニューを出す。`karte` `war` `items` |
+| `note` | `{"op":"note","target":"mashiro","text":"……"}` | カルテに理人の気づきを書く |
+| `karte` | `{"op":"karte"}` | カルテを開く（閉じるまで待つ） |
+| `war` | `{"op":"war","fronts":[{"front":"front","status":"苦戦"}]}` | 戦線の状況を変える。`front` `support` `defense`、`優勢` `拮抗` `苦戦` `危機` |
+| `warReport` | `{"op":"warReport","title":"戦況報告","lines":["……"]}` | 戦況報告を開く |
+| `doc` | `{"op":"doc","title":"帝都日報","headline":"「鬼神」殉職","lines":["……"]}` | 新聞・書類を開く |
+| `sns` | 下の例 | SNS を開く |
+| `course` | 下の例 | 進路の提案 |
+| `ifCourse` | `{"op":"ifCourse","var":"course_mashiro","text":"front","jump":"cr_front"}` | 進路の提案で選んだ値で飛ぶ |
+| `end` | `{"op":"end","title":"序章　終","text":"第1章へ続く"}` | 終わりの扉を出し、タイトルへ戻る |
+
+### choice
+
+```json
+{"op":"choice","options":[
+  {"text":"「煙草は校則違反だ」","jump":"c1_scold","effects":[{"var":"mashiro_trust","add":-10}]},
+  {"text":"「……一本、吸い終わるまで待つよ」","jump":"c1_wait"}
+]}
+```
+
+### item
+
+```json
+{"op":"item","text":"真白に何か渡してみる？","defaultJump":"i_none","items":[
+  {"item":"cards","jump":"i_cards","effects":[{"var":"mashiro_trust","add":10}],"consume":false},
+  {"item":"*","jump":"i_other"}
+]}
+```
+
+`"*"` はその他すべての品。使わなかったときと、反応を書いていない品は `defaultJump` へ飛びます。アイテム自体は `Assets/Resources/Data/items.json` で定義します。
+
+### sns
+
+```json
+{"op":"sns","title":"SNS　夜","posts":[
+  {"author":"真白","handle":"@mashiro_aplus","text":"……","photo":"夕焼けのベランダ","photoColor":"#c27448",
+   "noteTarget":"mashiro","noteText":"「気になる」を押したときにカルテへ書く言葉"}
+]}
+```
+
+### course
+
+```json
+{"op":"course","target":"mashiro","var":"course_mashiro","text":"説明文","options":[
+  {"text":"前線（敵拠点制圧）","value":"front","desc":"補足"},
+  {"text":"除隊","value":"discharge","desc":"補足"}
+]}
+```
+
+画面の上に3つの戦線の状況が出ます。選んだ `value` が `var` に記録されます。
+
+## 序章で使っている隠し数値（仮）
+
+| 名前 | 意味 |
+| --- | --- |
+| `mashiro_trust` | 真白の親密度 |
+| `mashiro_mine` | 真白の地雷（煙草を咎める）を踏んだ回数 |
+| `mashiro_mask` | 真白の明るさを額面どおりに受け取った回数 |
+| `assistant_trust` | 助手からの信頼度 |

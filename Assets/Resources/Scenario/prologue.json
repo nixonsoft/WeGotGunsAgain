@@ -1,0 +1,945 @@
+{
+ "id": "prologue",
+ "title": "序章　着任",
+ "backgrounds": [
+  {
+   "id": "room_morning",
+   "name": "理人の部屋　朝",
+   "color": "#3a4450",
+   "accent": "#2a3038"
+  },
+  {
+   "id": "corridor",
+   "name": "校舎　東棟の廊下",
+   "color": "#5b5f63",
+   "accent": "#3c3f42"
+  },
+  {
+   "id": "counsel",
+   "name": "カウンセリング室",
+   "color": "#8a6a52",
+   "accent": "#4e3c30"
+  },
+  {
+   "id": "room_night",
+   "name": "理人の部屋　夜",
+   "color": "#151a24",
+   "accent": "#0d1017"
+  }
+ ],
+ "characters": [
+  {
+   "id": "mashiro",
+   "name": "真白",
+   "bodyColor": "#1f2a44",
+   "hairColor": "#141416",
+   "skinColor": "#f0dccb",
+   "longHair": true,
+   "student": true
+  },
+  {
+   "id": "assistant",
+   "name": "助手",
+   "bodyColor": "#2b2f36",
+   "hairColor": "#22252b",
+   "skinColor": "#e8d5c4",
+   "longHair": false,
+   "student": false
+  },
+  {
+   "id": "riht",
+   "name": "理人",
+   "bodyColor": "#1c2233",
+   "hairColor": "#151a26",
+   "skinColor": "#f0e0d2",
+   "longHair": false,
+   "student": false
+  },
+  {
+   "id": "julia",
+   "name": "ジュリア・ゼロード",
+   "bodyColor": "#3d1f24",
+   "hairColor": "#c9b48a",
+   "skinColor": "#f2e0d2",
+   "longHair": true,
+   "student": false
+  }
+ ],
+ "commands": [
+  {
+   "op": "chapter",
+   "title": "序章　着任",
+   "text": "内戦下の日本。政府運営の軍事高等学校にて"
+  },
+  {
+   "op": "bg",
+   "id": "room_morning"
+  },
+  {
+   "op": "say",
+   "text": "朝刊は、いつもと同じ場所に置かれていた。"
+  },
+  {
+   "op": "say",
+   "text": "手を伸ばせば届く高さ。この部屋の物は、だいたいそうなっている。"
+  },
+  {
+   "op": "doc",
+   "title": "帝都日報　朝刊",
+   "headline": "「鬼神」殉職",
+   "lines": [
+    "政府軍最高戦力、北部戦線にて",
+    "政府軍は昨日、コードネーム「鬼神」と呼ばれた兵士が北部戦線での作戦中に殉職したと発表した。",
+    "鬼神は単独で複数の敵拠点を制圧した政府軍の最高戦力とされ、その正体は公表されていない。",
+    "軍報道官は「戦線に影響はない」と述べたが、前線では後退が続いている。レジスタンスの最高戦力とされる通称「人斬り」の動向は依然つかめていない。"
+   ]
+  },
+  {
+   "op": "say",
+   "text": "殉職。便利な言葉だ。"
+  },
+  {
+   "op": "say",
+   "text": "新聞を畳む。今日から、軍事高等学校のカウンセラーとして働く。"
+  },
+  {
+   "op": "bg",
+   "id": "corridor"
+  },
+  {
+   "op": "show",
+   "target": "assistant",
+   "pos": "center"
+  },
+  {
+   "op": "say",
+   "speaker": "assistant",
+   "text": "おはようございます、理人先生。本日から先生の補佐を務めます。"
+  },
+  {
+   "op": "say",
+   "speaker": "assistant",
+   "text": "着任の手続きは済ませてあります。カウンセリング室は東棟の三階です。"
+  },
+  {
+   "op": "say",
+   "text": "助手は几帳面に一礼すると、先に立って進みはじめた。廊下には彼の靴音だけが響いている。"
+  },
+  {
+   "op": "say",
+   "speaker": "assistant",
+   "text": "先に、今朝の戦況報告をお渡しします。生徒の配属を考えるときの材料になりますので。"
+  },
+  {
+   "op": "war",
+   "fronts": [
+    {
+     "front": "front",
+     "status": "苦戦"
+    },
+    {
+     "front": "support",
+     "status": "拮抗"
+    },
+    {
+     "front": "defense",
+     "status": "苦戦"
+    }
+   ]
+  },
+  {
+   "op": "unlock",
+   "id": "war"
+  },
+  {
+   "op": "warReport",
+   "title": "戦況報告　12月3日 朝",
+   "lines": [
+    "前線：北部の敵拠点への攻勢は停滞。補充兵の到着を待つ。",
+    "後方支援：物資輸送はおおむね予定どおり。ただし医薬品の不足が続く。",
+    "防衛部隊：南部拠点で小競り合い。守備隊の交代要員が足りない。",
+    "（元帥府の発表に基づく）"
+   ]
+  },
+  {
+   "op": "say",
+   "speaker": "assistant",
+   "text": "戦況は右上の「戦況」からいつでも確認できます。届くのは前線・後方支援・防衛部隊の三つの状況だけです。"
+  },
+  {
+   "op": "say",
+   "speaker": "assistant",
+   "text": "どこが苦しいかは分かります。ですが、誰を送れば立て直せるかは、生徒を見てみないと分かりません。"
+  },
+  {
+   "op": "say",
+   "speaker": "理人",
+   "text": "それを見るのが、俺の仕事か。"
+  },
+  {
+   "op": "say",
+   "speaker": "assistant",
+   "text": "はい。こちらが今日面談する生徒の資料です。"
+  },
+  {
+   "op": "note",
+   "target": "mashiro",
+   "text": "成績A+。実技・座学ともに学年上位。出陣歴あり。"
+  },
+  {
+   "op": "note",
+   "target": "mashiro",
+   "text": "定期の精神検査で「やや疲弊」。学校がカウンセリングを推奨。"
+  },
+  {
+   "op": "unlock",
+   "id": "karte"
+  },
+  {
+   "op": "karte"
+  },
+  {
+   "op": "say",
+   "speaker": "assistant",
+   "text": "気づいたことは、夜にカルテへ書き留めてください。先生の言葉で構いません。"
+  },
+  {
+   "op": "say",
+   "speaker": "assistant",
+   "text": "それと、面談で使えそうな物を用意しておきました。トランプと食堂の食事券、検査票の写しです。"
+  },
+  {
+   "op": "give",
+   "id": "cards"
+  },
+  {
+   "op": "give",
+   "id": "meal_ticket"
+  },
+  {
+   "op": "give",
+   "id": "mental_report"
+  },
+  {
+   "op": "unlock",
+   "id": "items"
+  },
+  {
+   "op": "say",
+   "speaker": "assistant",
+   "text": "……着きました。開けますね。"
+  },
+  {
+   "op": "say",
+   "text": "扉は、いつも彼が先に開ける。"
+  },
+  {
+   "op": "hide",
+   "target": "assistant"
+  },
+  {
+   "op": "bg",
+   "id": "counsel"
+  },
+  {
+   "op": "say",
+   "text": "光の差し込む部屋だった。大きな窓の向こうにベランダがある。"
+  },
+  {
+   "op": "say",
+   "text": "煙の匂いがした。"
+  },
+  {
+   "op": "show",
+   "target": "mashiro",
+   "pos": "high"
+  },
+  {
+   "op": "say",
+   "text": "ベランダの手すりの向こうに、長い黒髪の少女がいた。煙草を指に挟んで、こちらを見下ろしている。"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "あ。もしかして、新しいカウンセラーの先生？"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "真白です。今日面談の。……先に来ちゃった。ここ、日当たりいいからさ。"
+  },
+  {
+   "op": "choice",
+   "options": [
+    {
+     "text": "「煙草は校則違反だ。消しなさい」",
+     "jump": "c1_scold",
+     "effects": [
+      {
+       "var": "mashiro_trust",
+       "add": -10
+      },
+      {
+       "var": "mashiro_mine",
+       "add": 1
+      },
+      {
+       "var": "assistant_trust",
+       "add": -1
+      }
+     ]
+    },
+    {
+     "text": "「……一本、吸い終わるまで待つよ」",
+     "jump": "c1_wait",
+     "effects": [
+      {
+       "var": "mashiro_trust",
+       "add": 10
+      },
+      {
+       "var": "assistant_trust",
+       "add": 1
+      }
+     ]
+    },
+    {
+     "text": "「元気そうだな。安心した」",
+     "jump": "c1_bright",
+     "effects": [
+      {
+       "var": "mashiro_mask",
+       "add": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "op": "label",
+   "id": "c1_scold"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "……はーい。ごめんなさい、先生。"
+  },
+  {
+   "op": "say",
+   "text": "真白は笑って煙草をもみ消した。笑い方が、さっきより少しだけ整っている。"
+  },
+  {
+   "op": "note",
+   "target": "mashiro",
+   "text": "煙草を咎めたら、すぐに笑って謝った。謝り慣れている。"
+  },
+  {
+   "op": "jump",
+   "jump": "c1_end"
+  },
+  {
+   "op": "label",
+   "id": "c1_wait"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "え、いいの？　……変な先生。"
+  },
+  {
+   "op": "say",
+   "text": "真白は手すりに肘をついて、ゆっくりと煙を吐いた。急かさずに待つと、肩から少し力が抜けたように見えた。"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "ここで吸ってる時だけ、なんか、ちゃんと息できる気がするんだよね。"
+  },
+  {
+   "op": "note",
+   "target": "mashiro",
+   "text": "ベランダの煙草は、一人で息をつくための時間らしい。待つと、少し本音がこぼれた。"
+  },
+  {
+   "op": "jump",
+   "jump": "c1_end"
+  },
+  {
+   "op": "label",
+   "id": "c1_bright"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "でしょ？　元気だけが取り柄なんで！"
+  },
+  {
+   "op": "say",
+   "text": "明るい声だった。明るすぎる、と思った。"
+  },
+  {
+   "op": "note",
+   "target": "mashiro",
+   "text": "「元気そうだ」と言うと、明るく返した。検査結果とは噛み合わない。"
+  },
+  {
+   "op": "label",
+   "id": "c1_end"
+  },
+  {
+   "op": "say",
+   "text": "真白はベランダから部屋に戻り、向かいの椅子に腰を下ろした。"
+  },
+  {
+   "op": "show",
+   "target": "mashiro",
+   "pos": "center"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "ねえ先生、今朝の新聞見た？　鬼神、死んだんだって。"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "一人で拠点いくつも落としたとか、嘘みたいな話ばっかりの人。……あの人がまだいたら、私たち、行かなくてよかったのかな。"
+  },
+  {
+   "op": "choice",
+   "options": [
+    {
+     "text": "「さあな。一人いても、死ぬ数は大して変わらないさ」",
+     "jump": "c2_cynic"
+    },
+    {
+     "text": "「君は、行きたくないのか？」",
+     "jump": "c2_ask"
+    },
+    {
+     "text": "（黙って、続きを待つ）",
+     "jump": "c2_wait",
+     "effects": [
+      {
+       "var": "mashiro_trust",
+       "add": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "op": "label",
+   "id": "c2_cynic"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "……ふうん。先生って、そういうこと言うんだ。"
+  },
+  {
+   "op": "say",
+   "text": "真白は少し驚いた顔をして、それから、どこか安心したように笑った。"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "みんな「鬼神がいれば」って言うからさ。そう言わない大人、初めて見た。"
+  },
+  {
+   "op": "add",
+   "var": "mashiro_trust",
+   "value": 5
+  },
+  {
+   "op": "note",
+   "target": "mashiro",
+   "text": "鬼神の話になった。「いても変わらない」と答えると、なぜか安心した顔をした。"
+  },
+  {
+   "op": "jump",
+   "jump": "c2_end"
+  },
+  {
+   "op": "label",
+   "id": "c2_ask"
+  },
+  {
+   "op": "if",
+   "var": "mashiro_trust",
+   "cmp": ">=",
+   "value": 10,
+   "jump": "c2_ask_open"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "えー、いきなりそれ聞く？　行きますよ、成績A+なんで。"
+  },
+  {
+   "op": "say",
+   "text": "はぐらかされた。まだ、そこまで踏み込める距離ではないらしい。"
+  },
+  {
+   "op": "note",
+   "target": "mashiro",
+   "text": "「行きたくないのか」と聞くと、成績の話ではぐらかした。まだ早い。"
+  },
+  {
+   "op": "jump",
+   "jump": "c2_end"
+  },
+  {
+   "op": "label",
+   "id": "c2_ask_open"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "……行きたい人なんて、いないんじゃない？"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "でも、私が行かないと、代わりに誰かが行くでしょ。それはやだなって。"
+  },
+  {
+   "op": "note",
+   "target": "mashiro",
+   "text": "自分が行かなければ誰かが代わりに行く、と考えている。志願を続ける理由はそこにあるのかもしれない。"
+  },
+  {
+   "op": "jump",
+   "jump": "c2_end"
+  },
+  {
+   "op": "label",
+   "id": "c2_wait"
+  },
+  {
+   "op": "say",
+   "text": "何も言わずにいると、真白は窓の外に目をやった。"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "……仲良かった子がさ、先月、帰ってこなかったんだよね。"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "あ、ごめん。暗い話しちゃった。今のなし！"
+  },
+  {
+   "op": "note",
+   "target": "mashiro",
+   "text": "黙っていると、帰ってこなかった友人の話をしかけて、すぐに打ち消した。"
+  },
+  {
+   "op": "label",
+   "id": "c2_end"
+  },
+  {
+   "op": "say",
+   "speaker": "assistant",
+   "text": "先生、面談の時間はあと少しです。何か使えるものがあれば、どうぞ。"
+  },
+  {
+   "op": "item",
+   "text": "真白に何か渡してみる？",
+   "defaultJump": "i_none",
+   "items": [
+    {
+     "item": "cards",
+     "jump": "i_cards",
+     "effects": [
+      {
+       "var": "mashiro_trust",
+       "add": 10
+      }
+     ]
+    },
+    {
+     "item": "meal_ticket",
+     "jump": "i_meal"
+    },
+    {
+     "item": "mental_report",
+     "jump": "i_report",
+     "effects": [
+      {
+       "var": "mashiro_trust",
+       "add": -5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "op": "label",
+   "id": "i_cards"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "トランプ？　え、カウンセリングってこういうのもありなの？"
+  },
+  {
+   "op": "say",
+   "text": "一回だけ、と言いながら、真白は三回勝負を挑んできた。負けるたびに本気で悔しがっていた。"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "……なんか、普通に楽しかった。久しぶりかも。"
+  },
+  {
+   "op": "note",
+   "target": "mashiro",
+   "text": "トランプでは本気で悔しがった。作った明るさではない顔を、少しだけ見た。"
+  },
+  {
+   "op": "jump",
+   "jump": "i_end"
+  },
+  {
+   "op": "label",
+   "id": "i_meal"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "食堂の券？　ありがと。……でも今日はいいや。あんまりお腹すいてなくて。"
+  },
+  {
+   "op": "note",
+   "target": "mashiro",
+   "text": "食事に誘うと、食欲がないと断った。ちゃんと食べているか、気になる。"
+  },
+  {
+   "op": "jump",
+   "jump": "i_end"
+  },
+  {
+   "op": "label",
+   "id": "i_report"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "……あ。それ、見たんだ。"
+  },
+  {
+   "op": "say",
+   "text": "一瞬だけ、真白の顔から表情が消えた。すぐに、いつもの笑顔が戻る。"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "「やや疲弊」でしょ？　大げさなんだよ、あの検査。"
+  },
+  {
+   "op": "note",
+   "target": "mashiro",
+   "text": "精神検査の結果を見せると、一瞬だけ表情が消えた。本人も結果を気にしている。"
+  },
+  {
+   "op": "jump",
+   "jump": "i_end"
+  },
+  {
+   "op": "label",
+   "id": "i_none"
+  },
+  {
+   "op": "say",
+   "text": "何も出さずに、話の続きを待った。"
+  },
+  {
+   "op": "label",
+   "id": "i_end"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "じゃ、今日はこのへんで。また来てあげるね、先生。"
+  },
+  {
+   "op": "say",
+   "speaker": "mashiro",
+   "text": "見送りはいいよ。じゃあね。"
+  },
+  {
+   "op": "hide",
+   "target": "mashiro"
+  },
+  {
+   "op": "say",
+   "text": "扉が閉まる。ベランダには、吸い殻がひとつ残っていた。"
+  },
+  {
+   "op": "bg",
+   "id": "room_night"
+  },
+  {
+   "op": "say",
+   "text": "その夜。自室に戻り、端末を開いた。"
+  },
+  {
+   "op": "say",
+   "text": "生徒たちは、面談室よりずっと正直に呟いている。"
+  },
+  {
+   "op": "if",
+   "var": "mashiro_mine",
+   "cmp": ">=",
+   "value": 1,
+   "jump": "sns_scold"
+  },
+  {
+   "op": "sns",
+   "title": "SNS　夜",
+   "posts": [
+    {
+     "author": "真白",
+     "handle": "@mashiro_aplus",
+     "text": "今日カウンセリングってやつ行ってきた。新しい先生、ちょっと変な人だった",
+     "photo": "ベランダから見た空",
+     "photoColor": "#6f9fd8",
+     "noteTarget": "mashiro",
+     "noteText": "写真はベランダから見た空。煙草は写っていない。人に見せる自分と、ベランダの自分を分けているらしい。"
+    },
+    {
+     "author": "前線組の三年",
+     "handle": "@front_3b",
+     "text": "明日出発。帰ったら焼肉おごってもらう約束した。絶対帰る",
+     "photo": "寮の前の集合写真",
+     "photoColor": "#4f5a66"
+    },
+    {
+     "author": "後方支援の二年",
+     "handle": "@supply_2a",
+     "text": "医薬品の箱、今日も半分しか来なかった。前線の人たちの分、足りるのかな"
+    },
+    {
+     "author": "真白",
+     "handle": "@mashiro_aplus",
+     "text": "ねむれない",
+     "noteTarget": "mashiro",
+     "noteText": "深夜に「ねむれない」とだけ投稿していた。昼の明るさとは別の顔だ。"
+    }
+   ]
+  },
+  {
+   "op": "jump",
+   "jump": "sns_end"
+  },
+  {
+   "op": "label",
+   "id": "sns_scold"
+  },
+  {
+   "op": "sns",
+   "title": "SNS　夜",
+   "posts": [
+    {
+     "author": "真白",
+     "handle": "@mashiro_aplus",
+     "text": "カウンセリング行ってきた。説教された。まあ、そうだよね",
+     "photo": "ベランダから見た空",
+     "photoColor": "#6f9fd8",
+     "noteTarget": "mashiro",
+     "noteText": "「説教された」と書いていた。怒ってはいない。最初から諦めているような書き方だ。"
+    },
+    {
+     "author": "前線組の三年",
+     "handle": "@front_3b",
+     "text": "明日出発。帰ったら焼肉おごってもらう約束した。絶対帰る",
+     "photo": "寮の前の集合写真",
+     "photoColor": "#4f5a66"
+    },
+    {
+     "author": "後方支援の二年",
+     "handle": "@supply_2a",
+     "text": "医薬品の箱、今日も半分しか来なかった。前線の人たちの分、足りるのかな"
+    },
+    {
+     "author": "真白",
+     "handle": "@mashiro_aplus",
+     "text": "ねむれない",
+     "noteTarget": "mashiro",
+     "noteText": "深夜に「ねむれない」とだけ投稿していた。昼の明るさとは別の顔だ。"
+    }
+   ]
+  },
+  {
+   "op": "label",
+   "id": "sns_end"
+  },
+  {
+   "op": "say",
+   "text": "端末を置いて、カルテを開く。今日のことを、自分の言葉で書き留めておく。"
+  },
+  {
+   "op": "karte"
+  },
+  {
+   "op": "say",
+   "text": "机の上に、元帥府からの書類が一枚あった。"
+  },
+  {
+   "op": "doc",
+   "title": "元帥府　通達",
+   "headline": "次回配属の所見について",
+   "lines": [
+    "各カウンセラーは、担当生徒の次回配属について所見の下書きを提出すること。",
+    "戦線の状況を踏まえ、一人でも多くの生徒を戦地へ戻すよう努められたい。",
+    "元帥　ジュリア・ゼロード"
+   ]
+  },
+  {
+   "op": "say",
+   "text": "下書きだ。本当の判断は、彼女をもっと知ってからでいい。それでも、今の時点で何を書くかは決めておく。"
+  },
+  {
+   "op": "course",
+   "target": "mashiro",
+   "var": "course_mashiro",
+   "text": "今日の面談をもとに、真白の次の配属先の下書きを書く。（下書きなので、あとで変えられる）",
+   "options": [
+    {
+     "text": "前線（敵拠点制圧）",
+     "value": "front",
+     "desc": "成績どおりなら、最も戦果が見込める。"
+    },
+    {
+     "text": "後方支援（物資供給など）",
+     "value": "support",
+     "desc": "物資や医療を支える。前線より危険は少ない。"
+    },
+    {
+     "text": "防衛部隊（政府拠点守備）",
+     "value": "defense",
+     "desc": "政府拠点を守る。生きて帰りやすい。"
+    },
+    {
+     "text": "休養",
+     "value": "rest",
+     "desc": "しばらく戦地から離す。どの戦線にも人は増えない。"
+    },
+    {
+     "text": "除隊",
+     "value": "discharge",
+     "desc": "軍を離れる。学校と元帥府の評価は大きく下がる。"
+    }
+   ]
+  },
+  {
+   "op": "ifCourse",
+   "var": "course_mashiro",
+   "text": "front",
+   "jump": "cr_front"
+  },
+  {
+   "op": "ifCourse",
+   "var": "course_mashiro",
+   "text": "support",
+   "jump": "cr_support"
+  },
+  {
+   "op": "ifCourse",
+   "var": "course_mashiro",
+   "text": "defense",
+   "jump": "cr_defense"
+  },
+  {
+   "op": "ifCourse",
+   "var": "course_mashiro",
+   "text": "rest",
+   "jump": "cr_rest"
+  },
+  {
+   "op": "ifCourse",
+   "var": "course_mashiro",
+   "text": "discharge",
+   "jump": "cr_discharge"
+  },
+  {
+   "op": "label",
+   "id": "cr_front"
+  },
+  {
+   "op": "say",
+   "text": "「前線」と書いた。ペン先が、少しだけ紙に引っかかった。"
+  },
+  {
+   "op": "jump",
+   "jump": "cr_end"
+  },
+  {
+   "op": "label",
+   "id": "cr_support"
+  },
+  {
+   "op": "say",
+   "text": "「後方支援」と書いた。真白は、きっと不満そうな顔をするだろう。"
+  },
+  {
+   "op": "jump",
+   "jump": "cr_end"
+  },
+  {
+   "op": "label",
+   "id": "cr_defense"
+  },
+  {
+   "op": "say",
+   "text": "「防衛部隊」と書いた。守る場所にいれば、帰ってくる確率は上がる。……確率は。"
+  },
+  {
+   "op": "jump",
+   "jump": "cr_end"
+  },
+  {
+   "op": "label",
+   "id": "cr_rest"
+  },
+  {
+   "op": "say",
+   "text": "「休養」と書いた。元帥府は、この一枚をどう読むだろう。"
+  },
+  {
+   "op": "jump",
+   "jump": "cr_end"
+  },
+  {
+   "op": "label",
+   "id": "cr_discharge"
+  },
+  {
+   "op": "say",
+   "text": "「除隊」と書いた。書いてから、真白の笑った顔が浮かんだ。あの子は、これを喜ぶだろうか。"
+  },
+  {
+   "op": "jump",
+   "jump": "cr_end"
+  },
+  {
+   "op": "label",
+   "id": "cr_end"
+  },
+  {
+   "op": "say",
+   "text": "窓の外で、遠い砲声のような音がした。たぶん、気のせいだ。"
+  },
+  {
+   "op": "say",
+   "text": "「殉職」した男の記事をもう一度だけ眺めてから、灯りを消した。"
+  },
+  {
+   "op": "end",
+   "title": "序章　終",
+   "text": "第1章へ続く（試作版はここまで）"
+  }
+ ]
+}

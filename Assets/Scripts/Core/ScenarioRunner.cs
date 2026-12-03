@@ -1,0 +1,219 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using WGGA.Data;
+using WGGA.UI;
+
+namespace WGGA.Core
+{
+    // シナリオJSONの命令を上から順に実行する。
+    public class ScenarioRunner
+    {
+        readonly GameState state;
+        readonly GameUI ui;
+        readonly ScenarioFile file;
+        readonly Dictionary<string, int> labels = new Dictionary<string, int>();
+        readonly Dictionary<string, BackgroundDef> backgrounds = new Dictionary<string, BackgroundDef>();
+        readonly Dictionary<string, CharacterDef> characters = new Dictionary<string, CharacterDef>();
+
+        public ScenarioRunner(ScenarioFile file, GameState state, GameUI ui)
+        {
+            this.file = file;
+            this.state = state;
+            this.ui = ui;
+            if (file.backgrounds != null)
+                foreach (var b in file.backgrounds) backgrounds[b.id] = b;
+            if (file.characters != null)
+                foreach (var c in file.characters) characters[c.id] = c;
+            for (int i = 0; i < file.commands.Length; i++)
+                if (file.commands[i].op == "label" && !string.IsNullOrEmpty(file.commands[i].id))
+                    labels[file.commands[i].id] = i;
+        }
+
+        public CharacterDef FindCharacter(string id)
+        {
+            return id != null && characters.TryGetValue(id, out var c) ? c : null;
+        }
+
+        string SpeakerName(string speaker)
+        {
+            if (string.IsNullOrEmpty(speaker)) return null;
+            var c = FindCharacter(speaker);
+            return c != null ? c.name : speaker;
+        }
+
+        void Apply(Effect[] effects)
+        {
+            if (effects == null) return;
+            foreach (var e in effects) state.Add(e.var, e.add);
+        }
+
+        public IEnumerator Run()
+        {
+            var cmds = file.commands;
+            int pc = 0;
+            while (pc < cmds.Length)
+            {
+                var c = cmds[pc];
+                pc++;
+                string jumpTo = null;
+
+                switch (c.op)
+                {
+                    case "label":
+                        break;
+
+                    case "chapter":
+                        yield return ui.Card(c.title, c.text);
+                        break;
+
+                    case "bg":
+                        if (backgrounds.TryGetValue(c.id, out var bg)) ui.SetBackground(bg);
+                        else Debug.LogWarning("背景IDが見つかりません: " + c.id);
+                        break;
+
+                    case "show":
+                        var def = FindCharacter(c.target);
+                        if (def != null) ui.ShowCharacter(def, c.pos, c.face);
+                        else Debug.LogWarning("キャラIDが見つかりません: " + c.target);
+                        break;
+
+                    case "hide":
+                        ui.HideCharacter(string.IsNullOrEmpty(c.target) ? "all" : c.target);
+                        break;
+
+                    case "say":
+                        yield return ui.Say(SpeakerName(c.speaker), c.text);
+                        break;
+
+                    case "choice":
+                    {
+                        if (!string.IsNullOrEmpty(c.text)) yield return ui.Say(SpeakerName(c.speaker), c.text);
+                        var r = new Result<int>();
+                        yield return ui.Choice(c.options, r);
+                        var o = c.options[r.value];
+                        Debug.Log($"[選択] {o.text}");
+                        Apply(o.effects);
+                        jumpTo = o.jump;
+                        break;
+                    }
+
+                    case "jump":
+                        jumpTo = c.jump;
+                        break;
+
+                    case "set":
+                        state.Set(c.var, c.value);
+                        break;
+
+                    case "add":
+                        state.Add(c.var, c.value);
+                        break;
+
+                    case "if":
+                        if (GameState.Compare(state.Get(c.var), c.cmp, c.value)) jumpTo = c.jump;
+                        break;
+
+                    case "ifCourse":
+                        // course で選んだ値（value 文字列）で分岐する。text に比べる値を書く。
+                        if (state.GetString(c.var) == c.text) jumpTo = c.jump;
+                        break;
+
+                    case "give":
+                        if (!state.Inventory.Contains(c.id)) state.Inventory.Add(c.id);
+                        break;
+
+                    case "unlock":
+                        state.Unlocked.Add(c.id);
+                        ui.RefreshMenu();
+                        break;
+
+                    case "note":
+                        state.AddNote(c.target, c.text);
+                        break;
+
+                    case "karte":
+                        yield return ui.Karte(null);
+                        break;
+
+                    case "war":
+                        if (c.fronts != null)
+                            foreach (var f in c.fronts) state.SetFront(f.front, f.status);
+                        break;
+
+                    case "warReport":
+                        yield return ui.WarReport(c.title, c.lines);
+                        break;
+
+                    case "doc":
+                        yield return ui.Document(c.title, c.headline, c.lines);
+                        break;
+
+                    case "sns":
+                        ui.HideDialogue();
+                        yield return ui.Sns(c.title, c.posts);
+                        break;
+
+                    case "item":
+                    {
+                        var r = new Result<string>();
+                        yield return ui.ItemSelect(c.text, true, r);
+                        string used = r.value;
+                        ItemReaction hit = null;
+                        if (used != null && c.items != null)
+                        {
+                            foreach (var it in c.items)
+                                if (it.item == used) { hit = it; break; }
+                            if (hit == null)
+                                foreach (var it in c.items)
+                                    if (it.item == "*") { hit = it; break; }
+                        }
+                        Debug.Log("[アイテム] " + (used ?? "使わない"));
+                        if (hit != null)
+                        {
+                            Apply(hit.effects);
+                            if (hit.consume) state.Inventory.Remove(used);
+                            jumpTo = hit.jump;
+                        }
+                        else
+                        {
+                            jumpTo = c.defaultJump;
+                        }
+                        break;
+                    }
+
+                    case "course":
+                    {
+                        var who = FindCharacter(c.target);
+                        var r = new Result<int>();
+                        ui.HideDialogue();
+                        yield return ui.Course(who != null ? who.name : c.target, c.text, c.options, r);
+                        var o = c.options[r.value];
+                        state.SetString(string.IsNullOrEmpty(c.var) ? "course_" + c.target : c.var, o.value ?? o.text);
+                        Apply(o.effects);
+                        jumpTo = o.jump;
+                        break;
+                    }
+
+                    case "end":
+                        yield return ui.Card(c.title ?? "終", c.text);
+                        yield break;
+
+                    default:
+                        Debug.LogWarning("知らない命令です: " + c.op);
+                        break;
+                }
+
+                if (!string.IsNullOrEmpty(jumpTo))
+                {
+                    if (labels.TryGetValue(jumpTo, out var target)) pc = target;
+                    else
+                    {
+                        Debug.LogError("ラベルが見つかりません: " + jumpTo);
+                        yield break;
+                    }
+                }
+            }
+        }
+    }
+}
