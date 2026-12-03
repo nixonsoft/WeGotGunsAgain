@@ -16,7 +16,7 @@
   },
   {
    "id": "counsel",
-   "name": "カウンセリング室　夕方",
+   "name": "カウンセリング室",
    "color": "#8a6a52",
    "accent": "#4e3c30"
   },
@@ -43,6 +43,15 @@
    "bodyColor": "#2b2f36",
    "hairColor": "#22252b",
    "skinColor": "#e8d5c4",
+   "longHair": false,
+   "student": false
+  },
+  {
+   "id": "riht",
+   "name": "理人",
+   "bodyColor": "#1c2233",
+   "hairColor": "#151a26",
+   "skinColor": "#f0e0d2",
    "longHair": false,
    "student": false
   },
@@ -234,7 +243,7 @@
   },
   {
    "op": "say",
-   "text": "西日の差し込む部屋だった。机がひとつ。窓の外にベランダがある。"
+   "text": "光の差し込む部屋だった。大きな窓の向こうにベランダがある。"
   },
   {
    "op": "say",
@@ -695,10 +704,10 @@
      "author": "真白",
      "handle": "@mashiro_aplus",
      "text": "今日カウンセリングってやつ行ってきた。新しい先生、ちょっと変な人だった",
-     "photo": "夕焼けのベランダ",
-     "photoColor": "#c27448",
+     "photo": "ベランダから見た空",
+     "photoColor": "#6f9fd8",
      "noteTarget": "mashiro",
-     "noteText": "写真はベランダの夕焼け。煙草は写っていない。人に見せる自分と、ベランダの自分を分けているらしい。"
+     "noteText": "写真はベランダから見た空。煙草は写っていない。人に見せる自分と、ベランダの自分を分けているらしい。"
     },
     {
      "author": "前線組の三年",
@@ -737,8 +746,8 @@
      "author": "真白",
      "handle": "@mashiro_aplus",
      "text": "カウンセリング行ってきた。説教された。まあ、そうだよね",
-     "photo": "夕焼けのベランダ",
-     "photoColor": "#c27448",
+     "photo": "ベランダから見た空",
+     "photoColor": "#6f9fd8",
      "noteTarget": "mashiro",
      "noteText": "「説教された」と書いていた。怒ってはいない。最初から諦めているような書き方だ。"
     },

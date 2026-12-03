@@ -239,9 +239,9 @@ namespace WGGA.UI
             if (art == null) art = UIFactory.LoadArt("Art/Characters/" + def.id);
             if (art != null)
             {
-                float h = 980f;
+                float h = 940f; // 胸から上の立ち絵を想定
                 root.sizeDelta = new Vector2(h * art.rect.width / art.rect.height, h);
-                root.anchoredPosition = new Vector2(0, lift);
+                root.anchoredPosition = new Vector2(0, lift * 0.6f);
                 var img = UIFactory.Panel(root, "Art", Color.white, false);
                 img.sprite = art;
                 img.preserveAspect = true;
