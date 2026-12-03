@@ -1,0 +1,122 @@
+using System;
+
+namespace WGGA.Data
+{
+    // シナリオJSONの型。JsonUtility で読むので、public フィールドと配列だけを使う。
+    // 書き方の説明は Docs/scenario-format.md を参照。
+
+    [Serializable]
+    public class ScenarioFile
+    {
+        public string id;
+        public string title;
+        public BackgroundDef[] backgrounds;
+        public CharacterDef[] characters;
+        public Cmd[] commands;
+    }
+
+    [Serializable]
+    public class BackgroundDef
+    {
+        public string id;
+        public string name;   // 画面左上に出る場所名
+        public string color;  // 背景色 (#RRGGBB)
+        public string accent; // 床・窓などの帯の色 (#RRGGBB)
+    }
+
+    [Serializable]
+    public class CharacterDef
+    {
+        public string id;
+        public string name;      // 名前欄に出る名前
+        public string bodyColor; // 服の色
+        public string hairColor;
+        public string skinColor;
+        public bool longHair;
+        public bool student;     // true ならカルテの対象になる
+    }
+
+    [Serializable]
+    public class Cmd
+    {
+        public string op;          // 命令の種類
+        public string id;          // label名 / 背景ID / アイテムID / unlock対象
+        public string speaker;     // say: 話者のキャラID か 表示名。空なら地の文
+        public string text;        // say などの本文
+        public string target;      // show/hide/note/course の対象キャラID
+        public string pos;         // show: left / center / right / high
+        public string face;        // show: 表情差分の名前（今は未使用、将来の差分用）
+        public string var;         // add/set/if/course の変数名
+        public int value;          // add/set/if の値
+        public string cmp;         // if: >= > <= < == !=
+        public string jump;        // jump/if の飛び先ラベル
+        public string defaultJump; // item: 使わなかった・反応のない品のときの飛び先
+        public string title;       // chapter/doc/warReport/sns の見出し
+        public string headline;    // doc: 新聞の大見出し
+        public string[] lines;     // doc/warReport の本文行
+        public Option[] options;   // choice / course の選択肢
+        public ItemReaction[] items; // item: 品ごとの反応
+        public Post[] posts;       // sns の投稿
+        public FrontSet[] fronts;  // war: 戦線の状況を変える
+    }
+
+    [Serializable]
+    public class Option
+    {
+        public string text;
+        public string desc;   // course の説明文
+        public string value;  // course で保存する値
+        public string jump;
+        public Effect[] effects;
+    }
+
+    [Serializable]
+    public class Effect
+    {
+        public string var;
+        public int add;
+    }
+
+    [Serializable]
+    public class ItemReaction
+    {
+        public string item;   // アイテムID。"*" で「その他すべて」
+        public string jump;
+        public bool consume;  // true なら使うと無くなる
+        public Effect[] effects;
+    }
+
+    [Serializable]
+    public class Post
+    {
+        public string author;
+        public string handle;
+        public string text;
+        public string photo;      // 写真の説明（仮の図形の上に出す）
+        public string photoColor; // 写真の色 (#RRGGBB)
+        public string noteTarget; // 「気になる」を押すとカルテに書く対象
+        public string noteText;   // そのとき理人が書き留める言葉
+    }
+
+    [Serializable]
+    public class FrontSet
+    {
+        public string front;  // front / support / defense
+        public string status; // 優勢 / 拮抗 / 苦戦 / 危機
+    }
+
+    [Serializable]
+    public class ItemFile
+    {
+        public ItemDef[] items;
+    }
+
+    [Serializable]
+    public class ItemDef
+    {
+        public string id;
+        public string name;
+        public string kind; // 交流 / 記録 / 記憶の品 / 薬
+        public string desc;
+    }
+}
