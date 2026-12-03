@@ -48,6 +48,15 @@ namespace WGGA.Core
             foreach (var e in effects) state.Add(e.var, e.add);
         }
 
+        // variants があれば、条件に合った最初の台詞を使う（口調の変化など）
+        string PickText(Cmd c)
+        {
+            if (c.variants != null)
+                foreach (var v in c.variants)
+                    if (GameState.Compare(state.Get(v.var), v.cmp, v.value)) return v.text;
+            return c.text;
+        }
+
         public IEnumerator Run()
         {
             var cmds = file.commands;
@@ -83,12 +92,12 @@ namespace WGGA.Core
                         break;
 
                     case "say":
-                        yield return ui.Say(SpeakerName(c.speaker), c.text);
+                        yield return ui.Say(SpeakerName(c.speaker), PickText(c));
                         break;
 
                     case "choice":
                     {
-                        if (!string.IsNullOrEmpty(c.text)) yield return ui.Say(SpeakerName(c.speaker), c.text);
+                        if (!string.IsNullOrEmpty(c.text)) yield return ui.Say(SpeakerName(c.speaker), PickText(c));
                         var r = new Result<int>();
                         yield return ui.Choice(c.options, r);
                         var o = c.options[r.value];
@@ -158,7 +167,7 @@ namespace WGGA.Core
                     {
                         var r = new Result<string>();
                         yield return ui.ItemSelect(c.text, true, r);
-                        string used = r.value;
+                        string used = r.value; // 使えない品は選べないので、ここには来ない
                         ItemReaction hit = null;
                         if (used != null && c.items != null)
                         {
