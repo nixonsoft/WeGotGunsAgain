@@ -39,7 +39,7 @@ Game ビューの解像度は 1920×1080（16:9）がおすすめです。
 
 | 素材 | 置き場所とファイル名 |
 | --- | --- |
-| 背景 | `Assets/Resources/Art/Backgrounds/<背景ID>.png`（`room_morning` `corridor` `counsel` `room_night`）。いま `counsel` と `room_night` は本番素材、`room_morning` と `corridor` は仮の図形 |
+| 背景 | `Assets/Resources/Art/Backgrounds/<背景ID>.png`（`room_morning` `corridor` `counsel` `room_night`）。4枚とも本番素材が入っています |
 | 立ち絵 | `Assets/Resources/Art/Characters/<キャラID>.png`（`mashiro` `assistant` `julia` `riht`）。表情差分は `mashiro_smile.png` のように `_表情名` を付ける |
 | タイトルロゴ | `Assets/Resources/Art/UI/title_logo.png` |
 | フォント | `Assets/Resources/Fonts/` に .ttf か .otf を1つ |
