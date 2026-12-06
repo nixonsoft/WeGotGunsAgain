@@ -7,7 +7,7 @@
 ```json
 {
   "id": "prologue",
-  "title": "序章　着任",
+  "title": "第1章　ベランダの真白",
   "backgrounds": [ { "id": "counsel", "name": "カウンセリング室　夕方", "color": "#8a6a52", "accent": "#4e3c30" } ],
   "characters":  [ { "id": "mashiro", "name": "真白", "bodyColor": "#1f2a44", "hairColor": "#141416", "skinColor": "#f0dccb", "longHair": true, "student": true } ],
   "commands": [ ... ]
@@ -20,7 +20,7 @@
 
 | op | 書き方の例 | 内容 |
 | --- | --- | --- |
-| `chapter` | `{"op":"chapter","title":"序章　着任","text":"副題"}` | 黒い章扉を出す |
+| `chapter` | `{"op":"chapter","title":"第1章　ベランダの真白","text":"副題"}` | 黒い章扉を出す |
 | `bg` | `{"op":"bg","id":"counsel"}` | 背景を変える |
 | `show` | `{"op":"show","target":"mashiro","pos":"center","face":"smile"}` | 立ち絵を出す。`pos` は `left` `center` `right` `high`（見上げる位置）。`face` は表情差分の画像名 |
 | `hide` | `{"op":"hide","target":"mashiro"}` | 立ち絵を消す。`target` を省くと全員 |
@@ -41,7 +41,7 @@
 | `sns` | 下の例 | SNS を開く |
 | `course` | 下の例 | 進路の提案 |
 | `ifCourse` | `{"op":"ifCourse","var":"course_mashiro","text":"front","jump":"cr_front"}` | 進路の提案で選んだ値で飛ぶ |
-| `end` | `{"op":"end","title":"序章　終","text":"第1章へ続く"}` | 終わりの扉を出し、タイトルへ戻る |
+| `end` | `{"op":"end","title":"第1章　終","text":"第2章へ続く"}` | 終わりの扉を出し、タイトルへ戻る |
 
 ### choice
 
@@ -85,7 +85,7 @@
 {"op":"set","var":"unlock_cards","value":1}
 ```
 
-序章では、トランプ・食事券・検査票の3つともロックしたままです。
+第1章の冒頭では、トランプ・食事券・検査票の3つともロックしたままです。
 
 ### sns
 
@@ -107,7 +107,7 @@
 
 画面の上に3つの戦線の状況が出ます。選んだ `value` が `var` に記録されます。
 
-## 序章で使っている隠し数値（仮）
+## 第1章の冒頭で使っている隠し数値（仮）
 
 | 名前 | 意味 |
 | --- | --- |
@@ -115,4 +115,4 @@
 | `mashiro_mine` | 真白の地雷（煙草を咎める）を踏んだ回数 |
 | `mashiro_mask` | 真白の明るさを額面どおりに受け取った回数 |
 | `assistant_trust` | 助手からの信頼度 |
-| `unlock_cards` `unlock_meal` `unlock_report` | アイテムの解放（序章ではすべて0） |
+| `unlock_cards` `unlock_meal` `unlock_report` | アイテムの解放（第1章の冒頭ではすべて0） |

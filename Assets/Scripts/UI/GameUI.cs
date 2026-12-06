@@ -136,7 +136,7 @@ namespace WGGA.UI
                 var title = UIFactory.Label(root.transform, "We Got Guns Again", 96, UIFactory.Ink, TextAnchor.LowerCenter);
                 UIFactory.Place(title.rectTransform, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, 60), new Vector2(0, 220));
             }
-            var sub = UIFactory.Label(root.transform, "カウンセリング・シミュレーション　序章 試作版", 32, UIFactory.Dim, TextAnchor.UpperCenter);
+            var sub = UIFactory.Label(root.transform, "カウンセリング・シミュレーション　第1章 試作版", 32, UIFactory.Dim, TextAnchor.UpperCenter);
             UIFactory.Place(sub.rectTransform, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -20), new Vector2(0, 20));
 
             var buttons = UIFactory.Rect("Buttons", root.transform);
