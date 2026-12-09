@@ -195,6 +195,8 @@ namespace WGGA.UI
             v.turnHead = UIFactory.Label(sig.transform, "このコマ", 17, UIFactory.GoldLight);
             v.turnText = UIFactory.Label(sig.transform, "", 19, UIFactory.Sub);
             v.turnText.name = "Turns";
+            v.affectionText = UIFactory.Label(sig.transform, "", 19, UIFactory.Rgb(0x8F, 0xB0, 0xD4));
+            v.affectionText.name = "Affection";
             v.signalBox = sig.gameObject;
 
             layer.gameObject.SetActive(false);

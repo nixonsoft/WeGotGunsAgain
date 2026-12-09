@@ -55,6 +55,7 @@ namespace WGGA.Data
         public string headline;    // doc: 新聞の大見出し / warReport: 今朝の新聞の見出し
         public string quote;       // warReport: 下に出す上官のひとこと
         public string quoteFrom;   // warReport: そのひとことの主（例: 大佐より）
+        public int need;           // counselStart: 必要ポイント（0なら回数×4/6）/ dayEnd: 1人あたりの必要ポイント（0なら4×人数）
         public string[] lines;     // doc/warReport の本文行
         public Option[] options;   // choice / course の選択肢
         public ItemReaction[] items; // item: 品ごとの反応
@@ -87,6 +88,11 @@ namespace WGGA.Data
         public string item;   // tab が item のとき、対応するアイテムID（持ち物の欄と結びつける）
         public string log;    // 会話履歴に残す文。省くと text から自動で作る。"-" で残さない
         public string signal; // 選んだあとの「いまの様子」
+
+        // ── ポイント（2026-12-09 仕様）。+1 / 0 / -1 ──
+        public int student;   // 生徒への好感度（counselStart 〜 counselEnd の間だけ数える）
+        public int assistant; // 助手への好感度
+        public bool taboo;    // 禁忌肢（生徒ポイントを書いていなければ -1 として数える）
 
         // ── 進路の提案（course）で使う ──
         public string note;      // 選んだときに出す「理人の考え」

@@ -42,6 +42,7 @@ namespace WGGA.UI
             signalText = view.signalText;
             turnHead = view.turnHead;
             turnText = view.turnText;
+            InitAffection();
             // 履歴の上をクリックしても会話が進むように
             var relay = logScroll.viewport.GetComponent<ClickRelay>();
             if (relay == null) relay = logScroll.viewport.gameObject.AddComponent<ClickRelay>();
@@ -54,6 +55,7 @@ namespace WGGA.UI
         public void BeginCounsel(string targetName, string title, string signal, int turns)
         {
             counselMode = true;
+            counselTargetName = targetName;
             HideDialogue();
             UIFactory.Clear(logContent);
             UIFactory.Clear(meansList);
@@ -99,7 +101,8 @@ namespace WGGA.UI
             signalText.gameObject.SetActive(hasSignal);
             turnHead.gameObject.SetActive(hasTurns);
             turnText.gameObject.SetActive(hasTurns);
-            signalBox.SetActive(hasSignal || hasTurns);
+            bool hasAff = UpdateAffection();
+            signalBox.SetActive(hasSignal || hasTurns || hasAff);
         }
 
         void RepositionCharacters()

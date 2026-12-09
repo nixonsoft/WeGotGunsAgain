@@ -308,7 +308,10 @@
        "var": "assistant_trust",
        "add": -1
       }
-     ]
+     ],
+     "student": -1,
+     "assistant": -1,
+     "taboo": true
     },
     {
      "text": "「……一本、吸い終わるまで待つよ」",
@@ -322,7 +325,9 @@
        "var": "assistant_trust",
        "add": 1
       }
-     ]
+     ],
+     "student": 1,
+     "assistant": 1
     },
     {
      "text": "「元気そうだな。安心した」",
@@ -332,7 +337,9 @@
        "var": "mashiro_mask",
        "add": 1
       }
-     ]
+     ],
+     "student": 0,
+     "assistant": 0
     }
    ]
   },
@@ -447,11 +454,16 @@
    "options": [
     {
      "text": "「さあな。一人いても、死ぬ数は大して変わらないさ」",
-     "jump": "c2_cynic"
+     "jump": "c2_cynic",
+     "student": 1,
+     "assistant": -1
     },
     {
      "text": "「君は、行きたくないのか？」",
-     "jump": "c2_ask"
+     "jump": "c2_ask",
+     "student": -1,
+     "assistant": 0,
+     "taboo": true
     },
     {
      "text": "（黙って、続きを待つ）",
@@ -461,7 +473,9 @@
        "var": "mashiro_trust",
        "add": 5
       }
-     ]
+     ],
+     "student": 1,
+     "assistant": 1
     }
    ]
   },
@@ -633,11 +647,15 @@
        "var": "mashiro_trust",
        "add": 5
       }
-     ]
+     ],
+     "student": 1,
+     "assistant": 1
     },
     {
      "text": "「次は時間どおりに来てくれ」",
-     "jump": "c3_strict"
+     "jump": "c3_strict",
+     "student": 0,
+     "assistant": 1
     }
    ]
   },
@@ -706,6 +724,10 @@
   },
   {
    "op": "counselEnd"
+  },
+  {
+   "op": "dayEnd",
+   "jump": "rebellion_end"
   },
   {
    "op": "bg",
@@ -970,6 +992,20 @@
    "op": "end",
    "title": "序章　終",
    "text": "第1章へ続く（試作版はここまで）"
+  },
+  {
+   "op": "label",
+   "id": "rebellion_end"
+  },
+  {
+   "op": "chapter",
+   "title": "謀反",
+   "text": "（仮）面談で生徒の心をつなぎ止められない日が続き、生徒たちが学校に背いた。"
+  },
+  {
+   "op": "end",
+   "title": "謀反エンド",
+   "text": "（仮の終わり。タイトルへ戻る）"
   }
  ]
 }

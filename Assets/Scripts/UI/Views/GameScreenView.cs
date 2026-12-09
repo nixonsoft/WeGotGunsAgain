@@ -29,6 +29,7 @@ namespace WGGA.UI
         public Text signalText;
         public Text turnHead;
         public Text turnText;
+        public Text affectionText; // 好感度のテスト表示（CounselRules.ShowAffection が false なら出ない）
 
         [Header("ふつうの会話ウィンドウ")]
         public GameObject dialogueBox;

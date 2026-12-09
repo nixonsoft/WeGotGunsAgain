@@ -40,6 +40,7 @@
 | `counselStart` | `{"op":"counselStart","target":"mashiro","title":"序章　カウンセリング室","text":"煙草を吸っている","value":3}` | カウンセリング画面（新レイアウト）に切り替える。`text` は最初の「いまの様子」、`value` は働きかけの回数（0で非表示） |
 | `counselEnd` | `{"op":"counselEnd"}` | ふつうの会話画面に戻す |
 | `signal` | `{"op":"signal","text":"窓の外を見たまま、黙っている"}` | 「いまの様子」を書き換える（カウンセリング画面のとき） |
+| `dayEnd` | `{"op":"dayEnd","jump":"rebellion_end"}` | その日の判定。面談の合計ポイントが「人数×4」（`need` で1人あたりを変更可）に届かないと戦況が悪化し、届かない日が続くと `jump` へ飛ぶ（謀反エンド） |
 | `doc` | `{"op":"doc","title":"帝都日報","headline":"「鬼神」殉職","lines":["……"]}` | 新聞・書類を開く |
 | `sns` | 下の例 | SNS を開く |
 | `course` | 下の例 | 進路の提案 |
@@ -77,6 +78,29 @@
 | `log` | 会話履歴に残す文。省くと `text` から作る（「」は理人の吹き出し、（）は地の文）。`"-"` で残さない |
 
 選ぶたびに「このコマ」の残り回数が1つ減ります。
+
+### ポイントと好感度（2026-12-09 仕様）
+
+選択肢には生徒と助手へのポイント（+1 / 0 / -1）を付けます。3択のうち1つは禁忌肢にします。
+
+```json
+{"op":"choice","options":[
+  {"text":"「……一本、吸い終わるまで待つよ」","jump":"a","student":1,"assistant":1},
+  {"text":"「元気そうだな。安心した」","jump":"b","student":0,"assistant":0},
+  {"text":"「煙草は校則違反だ。消しなさい」","jump":"c","student":-1,"assistant":-1,"taboo":true}
+]}
+```
+
+| 欄 | 内容 |
+| --- | --- |
+| `student` | 生徒への好感度。`counselStart` 〜 `counselEnd` の間だけ、その面談の生徒（`target`）に入る |
+| `assistant` | 助手への好感度 |
+| `taboo` | 禁忌肢。`student` を書いていなければ -1 として数える |
+
+判定（値は `Assets/Scripts/Core/CounselRules.cs` で変えられます）:
+- 面談ごと: 6回選ぶ想定で 4ポイント未満なら戦況が1段階悪化。回数が違う面談は同じ割合で決める（3回なら2）。`counselStart` に `"need":4` で直接指定、`"id":"support"` で悪化させる戦線を指定（省くと前線）。
+- 1日ごと: `dayEnd` で判定。
+- 好感度はテストのため画面右上と会話履歴に表示中。`CounselRules.ShowAffection = false` で消えます。
 
 ### course の追加欄
 

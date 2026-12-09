@@ -103,6 +103,8 @@ namespace WGGA.Core
                         var o = c.options[r.value];
                         Debug.Log($"[選択] {o.text}");
                         Apply(o.effects);
+                        int got = state.AddPoints(o.student, o.assistant, o.taboo);
+                        ui.ShowPoints(got, o.assistant, o.taboo);
                         jumpTo = o.jump;
                         break;
                     }
@@ -159,13 +161,32 @@ namespace WGGA.Core
                     {
                         // カウンセリング画面（左上に手段、左下に今日の会話、右に立ち絵）に切り替える
                         var who = FindCharacter(c.target);
+                        // id: 点が足りないとき悪化させる戦線（front / support / defense。省くと前線）
+                        state.BeginSession(c.target, c.value, c.need, c.id);
                         ui.BeginCounsel(who != null ? who.name : c.target, c.title, c.text, c.value);
                         break;
                     }
 
                     case "counselEnd":
+                    {
+                        var res = state.EndSession();
+                        if (res != null)
+                        {
+                            var who = FindCharacter(res.target);
+                            yield return ui.SessionResultCard(who != null ? who.name : res.target, res);
+                        }
                         ui.EndCounsel();
                         break;
+                    }
+
+                    case "dayEnd":
+                    {
+                        // その日の面談の合計で判定。jump: 謀反エンドの飛び先
+                        var res = state.EndDay(c.need, c.id);
+                        yield return ui.DayResultCard(res);
+                        if (res.rebellion) jumpTo = c.jump;
+                        break;
+                    }
 
                     case "signal":
                         ui.SetSignal(c.text);

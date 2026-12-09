@@ -10,7 +10,7 @@ namespace WGGA.Core
     }
 
     // ゲーム中の状態。数値（好感度など）は画面に出さず、Console にだけ出す。
-    public class GameState
+    public partial class GameState
     {
         public static readonly string[] FrontIds = { "front", "support", "defense" };
         public static readonly string[] FrontNames = { "前線", "後方支援", "防衛部隊" };
