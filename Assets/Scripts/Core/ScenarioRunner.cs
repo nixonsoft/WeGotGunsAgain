@@ -147,11 +147,28 @@ namespace WGGA.Core
 
                     case "war":
                         if (c.fronts != null)
-                            foreach (var f in c.fronts) state.SetFront(f.front, f.status);
+                            foreach (var f in c.fronts) state.ApplyFront(f);
                         break;
 
                     case "warReport":
-                        yield return ui.WarReport(c.title, c.lines);
+                        ui.HideDialogue();
+                        yield return ui.WarReport(c.title, c.lines, c.headline, c.quote, c.quoteFrom);
+                        break;
+
+                    case "counselStart":
+                    {
+                        // カウンセリング画面（左上に手段、左下に今日の会話、右に立ち絵）に切り替える
+                        var who = FindCharacter(c.target);
+                        ui.BeginCounsel(who != null ? who.name : c.target, c.title, c.text, c.value);
+                        break;
+                    }
+
+                    case "counselEnd":
+                        ui.EndCounsel();
+                        break;
+
+                    case "signal":
+                        ui.SetSignal(c.text);
                         break;
 
                     case "doc":
@@ -196,7 +213,7 @@ namespace WGGA.Core
                         var who = FindCharacter(c.target);
                         var r = new Result<int>();
                         ui.HideDialogue();
-                        yield return ui.Course(who != null ? who.name : c.target, c.text, c.options, r);
+                        yield return ui.Course(c.target, who != null ? who.name : c.target, c.title, c.text, c.options, r);
                         var o = c.options[r.value];
                         state.SetString(string.IsNullOrEmpty(c.var) ? "course_" + c.target : c.var, o.value ?? o.text);
                         Apply(o.effects);

@@ -47,16 +47,20 @@ namespace WGGA.Core
                 var file = JsonUtility.FromJson<ScenarioFile>(asset.text);
 
                 var state = new GameState();
+                // シーンに GameScreen（プレハブ）を置いていればそれを使う。なければプレハブから出す。
+                var sceneScreen = FindAnyObjectByType<GameScreenView>();
                 var oldUi = GetComponent<GameUI>();
                 if (oldUi != null)
                 {
-                    foreach (Transform child in transform) Destroy(child.gameObject);
+                    foreach (Transform child in transform)
+                        if (sceneScreen == null || child != sceneScreen.transform) Destroy(child.gameObject);
                     Destroy(oldUi);
                     yield return null;
+                    sceneScreen = FindAnyObjectByType<GameScreenView>();
                 }
                 var ui = gameObject.AddComponent<GameUI>();
                 ScenarioRunner runner = null;
-                ui.Build(state, id => runner != null ? runner.FindCharacter(id) : null, FindItem);
+                ui.Build(state, id => runner != null ? runner.FindCharacter(id) : null, FindItem, sceneScreen);
                 runner = new ScenarioRunner(file, state, ui);
 
                 yield return ui.Title();

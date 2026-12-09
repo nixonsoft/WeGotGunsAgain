@@ -35,8 +35,11 @@
 | `unlock` | `{"op":"unlock","id":"karte"}` | 右上のメニューを出す。`karte` `war` `items` |
 | `note` | `{"op":"note","target":"mashiro","text":"……"}` | カルテに理人の気づきを書く |
 | `karte` | `{"op":"karte"}` | カルテを開く（閉じるまで待つ） |
-| `war` | `{"op":"war","fronts":[{"front":"front","status":"苦戦"}]}` | 戦線の状況を変える。`front` `support` `defense`、`優勢` `拮抗` `苦戦` `危機` |
-| `warReport` | `{"op":"warReport","title":"戦況報告","lines":["……"]}` | 戦況報告を開く |
+| `war` | `{"op":"war","fronts":[{"front":"front","status":"苦戦","trend":"悪化している","report":"……","students":"4名が出陣中","wanted":"恐れずに先頭へ立てる者"}]}` | 戦線の状況を変える。`front` `support` `defense`、`優勢` `拮抗` `苦戦` `危機`。`trend` `report` `students` `wanted` は省略可（書かなければ前の値のまま） |
+| `warReport` | `{"op":"warReport","title":"戦況報告　12月3日 朝","headline":"北部戦線、政府軍またも後退","quote":"「……」","quoteFrom":"大佐より","lines":["……"]}` | 戦況報告を開く（3列の画面）。`title` の全角スペースの後ろは見出しの上に小さく出る。`headline`（今朝の新聞）・`quote`・`lines` は省略可 |
+| `counselStart` | `{"op":"counselStart","target":"mashiro","title":"序章　カウンセリング室","text":"煙草を吸っている","value":3}` | カウンセリング画面（新レイアウト）に切り替える。`text` は最初の「いまの様子」、`value` は働きかけの回数（0で非表示） |
+| `counselEnd` | `{"op":"counselEnd"}` | ふつうの会話画面に戻す |
+| `signal` | `{"op":"signal","text":"窓の外を見たまま、黙っている"}` | 「いまの様子」を書き換える（カウンセリング画面のとき） |
 | `doc` | `{"op":"doc","title":"帝都日報","headline":"「鬼神」殉職","lines":["……"]}` | 新聞・書類を開く |
 | `sns` | 下の例 | SNS を開く |
 | `course` | 下の例 | 進路の提案 |
@@ -51,6 +54,33 @@
   {"text":"「……一本、吸い終わるまで待つよ」","jump":"c1_wait"}
 ]}
 ```
+
+### カウンセリング画面（counselStart 〜 counselEnd）
+
+この間は、台詞は左下の「今日の会話」に吹き出しで積み上がり（理人は右、ほかは左、地の文は中央）、選択肢は左上の「手段」に出ます。選択肢には次の欄を足せます（どれも省略可）。
+
+```json
+{"op":"choice","options":[
+  {"text":"「眠れているか」","jump":"t1"},
+  {"text":"（黙って、続きを待つ）","jump":"t2","hint":"会話"},
+  {"text":"窓を開ける","tab":"act","jump":"a1","signal":"目を閉じて、風を吸った"},
+  {"text":"トランプを出す","tab":"item","item":"cards","jump":"i1"}
+]}
+```
+
+| 欄 | 内容 |
+| --- | --- |
+| `tab` | `talk`（会話・既定）/ `item`（アイテム）/ `act`（行動）。どのタブに出すか |
+| `hint` | ボタン右の小さな補足（省くとタブ名） |
+| `item` | `tab` が `item` のときのアイテムID。アイテムのタブには、反応を書いていない持ち物もロック理由つきで並ぶ |
+| `signal` | 選んだあとの「いまの様子」 |
+| `log` | 会話履歴に残す文。省くと `text` から作る（「」は理人の吹き出し、（）は地の文）。`"-"` で残さない |
+
+選ぶたびに「このコマ」の残り回数が1つ減ります。
+
+### course の追加欄
+
+`title` は見出しの上の小さな文字。選択肢には `note`（選んだときの「理人の考え」。省くと `desc`）、`voiceFrom` と `voice`（横に出る声。例: 助手のひとこと）を足せます。左には、カルテに書いた対象生徒の気づきが「見抜けたこと」として出ます。
 
 ### say の口調の変化（variants）
 

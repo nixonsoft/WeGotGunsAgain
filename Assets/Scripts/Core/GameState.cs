@@ -26,6 +26,8 @@ namespace WGGA.Core
             { "front", 1 }, { "support", 1 }, { "defense", 1 },
         };
         public readonly HashSet<string> Unlocked = new HashSet<string>();
+        // 戦線ごとの報告文など（war 命令で書いたもの）。数値ではなく言葉だけ。
+        public readonly Dictionary<string, WGGA.Data.FrontSet> FrontInfo = new Dictionary<string, WGGA.Data.FrontSet>();
 
         public int Get(string key)
         {
@@ -73,6 +75,28 @@ namespace WGGA.Core
                 return;
             }
             Fronts[front] = idx;
+        }
+
+        // war 命令の1行を反映する。書いていない欄は前の値を残す。
+        public void ApplyFront(WGGA.Data.FrontSet f)
+        {
+            if (f == null) return;
+            if (!string.IsNullOrEmpty(f.status)) SetFront(f.front, f.status);
+            if (!Fronts.ContainsKey(f.front ?? "")) return;
+            if (!FrontInfo.TryGetValue(f.front, out var info))
+            {
+                info = new WGGA.Data.FrontSet { front = f.front };
+                FrontInfo[f.front] = info;
+            }
+            if (!string.IsNullOrEmpty(f.trend)) info.trend = f.trend;
+            if (!string.IsNullOrEmpty(f.report)) info.report = f.report;
+            if (!string.IsNullOrEmpty(f.students)) info.students = f.students;
+            if (!string.IsNullOrEmpty(f.wanted)) info.wanted = f.wanted;
+        }
+
+        public WGGA.Data.FrontSet Info(string front)
+        {
+            return front != null && FrontInfo.TryGetValue(front, out var f) ? f : null;
         }
 
         public string FrontStatus(string front)
