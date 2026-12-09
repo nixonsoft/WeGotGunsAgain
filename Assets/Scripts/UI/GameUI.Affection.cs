@@ -78,7 +78,7 @@ namespace WGGA.UI
             if (r.worsened)
             {
                 text += $"戦況が悪化した（{FrontName(r.front)}：{r.before} → {r.after}）";
-                if (CounselRules.ShowAffection) text += $"\n届かなかった日 {r.badDays} / {CounselRules.BadDaysForRebellion}";
+                if (CounselRules.ShowAffection) text += $"\n" + (CounselRules.RebellionNeedsConsecutive ? "続けて" : "通算で") + $"届かなかった日 {r.badDays} / {CounselRules.BadDaysForRebellion}";
             }
             else text += "戦況は持ちこたえた。";
             if (r.rebellion) text += "\n生徒たちの不満が、限界を越えた。";

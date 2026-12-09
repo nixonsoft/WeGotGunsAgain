@@ -16,9 +16,11 @@ namespace WGGA.Core
 
         public const int TurnsPerSession = 6;   // 1人あたりの選択回数（想定）
         public const int NeedPerSession = 4;    // その回数で必要なポイント
-        public const int BadDaysForRebellion = 2; // 仮: 何日届かなかったら謀反エンドか（「複数日」）
-        public const int TabooStudentDefault = -1; // 仮: 禁忌肢にポイントを書いていないときの生徒ポイント
-        public const string DefaultFront = "front"; // 仮: 悪化させる戦線（counselStart の id で変えられる）
+        // 謀反エンドの条件（2026-12-09 ANOUZ 了承。今後変わる可能性あり）
+        public static int BadDaysForRebellion = 2;           // 何日届かなかったら謀反エンドか
+        public static bool RebellionNeedsConsecutive = true; // true: 連続した日数で数える / false: 通算で数える
+        public const int TabooStudentDefault = -1; // 禁忌肢にポイントを書いていないときの生徒ポイント（面談は続く。確定）
+        public const string DefaultFront = "front"; // 悪化させる戦線（確定: 前線。counselStart の id で変えられる）
 
         // 選ぶ回数が6回でない面談は、同じ割合（4/6）で必要ポイントを決める（例: 3回なら2）
         public static int NeedFor(int turns)
@@ -115,6 +117,10 @@ namespace WGGA.Core
             {
                 BadDays++;
                 Worsen(r.front, out r.before, out r.after, out r.worsened);
+            }
+            else if (r.students > 0 && CounselRules.RebellionNeedsConsecutive)
+            {
+                BadDays = 0; // 基準を満たした日があれば数え直す
             }
             r.badDays = BadDays;
             r.rebellion = BadDays >= CounselRules.BadDaysForRebellion;
