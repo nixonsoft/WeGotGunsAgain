@@ -726,10 +726,6 @@
    "op": "counselEnd"
   },
   {
-   "op": "dayEnd",
-   "jump": "rebellion_end"
-  },
-  {
    "op": "bg",
    "id": "room_night"
   },
@@ -989,23 +985,12 @@
    "text": "「殉職」した男の記事をもう一度だけ眺めてから、灯りを消した。"
   },
   {
+   "op": "dayEnd"
+  },
+  {
    "op": "end",
    "title": "序章　終",
    "text": "第1章へ続く（試作版はここまで）"
-  },
-  {
-   "op": "label",
-   "id": "rebellion_end"
-  },
-  {
-   "op": "chapter",
-   "title": "謀反",
-   "text": "（仮）面談で生徒の心をつなぎ止められない日が続き、生徒たちが学校に背いた。"
-  },
-  {
-   "op": "end",
-   "title": "謀反エンド",
-   "text": "（仮の終わり。タイトルへ戻る）"
   }
  ]
 }

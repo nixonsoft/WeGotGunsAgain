@@ -99,7 +99,7 @@
 
 判定（値は `Assets/Scripts/Core/CounselRules.cs` で変えられます）:
 - 面談ごと: 6回選ぶ想定で 4ポイント未満なら戦況が1段階悪化。回数が違う面談は同じ割合で決める（3回なら2）。`counselStart` に `"need":4` で直接指定、`"id":"support"` で悪化させる戦線を指定（省くと前線）。
-- 1日ごと: `dayEnd` で判定。
+- 1日ごと: `dayEnd` で判定。1章＝1日なので、章の終わり（`end` の前）に置く。謀反エンドはまだ未実装（`jump` を書かなければ飛ばない）。
 - 好感度はテストのため画面右上と会話履歴に表示中。`CounselRules.ShowAffection = false` で消えます。
 
 ### course の追加欄
