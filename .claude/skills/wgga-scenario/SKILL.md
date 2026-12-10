@@ -53,4 +53,4 @@ description: We Got Guns Again のシナリオJSON（Assets/Resources/Scenario/*
 
 1. JSON として正しいか確かめる（`python -m json.tool ファイル名`）。
 2. `jump` の飛び先の `label` が全部あるか確かめる。
-3. Unity で `Assets/Scenes/Title.unity`（タイトルから）か `Game.unity`（会話から）を開いて ▶ を押し、通しで遊ぶ。好感度は右上と会話履歴にテスト表示される。シナリオの `end` まで来ると Ending シーンに移り、`end` の title と text が出る。
+3. Unity で ▶ を押し（どのシーンからでも Title から始まる。会話から試すときはメニュー WGGA > ▶ はいつもタイトルから始める を外して `Game.unity` で ▶）、通しで遊ぶ。好感度は右上と会話履歴にテスト表示される。シナリオの `end` まで来ると Ending シーンに移り、`end` の title と text が出る。
