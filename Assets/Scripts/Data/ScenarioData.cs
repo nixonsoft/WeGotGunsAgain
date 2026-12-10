@@ -52,7 +52,10 @@ namespace WGGA.Data
         public string jump;        // jump/if の飛び先ラベル
         public string defaultJump; // item: 使わなかった・反応のない品のときの飛び先
         public string title;       // chapter/doc/warReport/sns の見出し
-        public string headline;    // doc: 新聞の大見出し
+        public string headline;    // doc: 新聞の大見出し / warReport: 今朝の新聞の見出し
+        public string quote;       // warReport: 下に出す上官のひとこと
+        public string quoteFrom;   // warReport: そのひとことの主（例: 大佐より）
+        public int need;           // counselStart: 必要ポイント（0なら回数×4/6）/ dayEnd: 1人あたりの必要ポイント（0なら4×人数）
         public string[] lines;     // doc/warReport の本文行
         public Option[] options;   // choice / course の選択肢
         public ItemReaction[] items; // item: 品ごとの反応
@@ -78,6 +81,23 @@ namespace WGGA.Data
         public string value;  // course で保存する値
         public string jump;
         public Effect[] effects;
+
+        // ── カウンセリング画面（counselStart〜counselEnd の間の choice）で使う ──
+        public string tab;    // 手段のどのタブに出すか: talk（会話・既定）/ item（アイテム）/ act（行動）
+        public string hint;   // ボタン右の小さな補足
+        public string item;   // tab が item のとき、対応するアイテムID（持ち物の欄と結びつける）
+        public string log;    // 会話履歴に残す文。省くと text から自動で作る。"-" で残さない
+        public string signal; // 選んだあとの「いまの様子」
+
+        // ── ポイント（2026-12-09 仕様）。+1 / 0 / -1 ──
+        public int student;   // 生徒への好感度（counselStart 〜 counselEnd の間だけ数える）
+        public int assistant; // 助手への好感度
+        public bool taboo;    // 禁忌肢（生徒ポイントを書いていなければ -1 として数える）
+
+        // ── 進路の提案（course）で使う ──
+        public string note;      // 選んだときに出す「理人の考え」
+        public string voiceFrom; // 横に出す声の主（例: 助手のひとこと）
+        public string voice;     // その声
     }
 
     [Serializable]
@@ -113,6 +133,10 @@ namespace WGGA.Data
     {
         public string front;  // front / support / defense
         public string status; // 優勢 / 拮抗 / 苦戦 / 危機
+        public string trend;    // 例: 悪化している / 変わらず / 持ち直している（省くと前の値のまま）
+        public string report;   // 戦況報告に出す一文
+        public string students; // 例: 4名が出陣中
+        public string wanted;   // 求める人材
     }
 
     [Serializable]

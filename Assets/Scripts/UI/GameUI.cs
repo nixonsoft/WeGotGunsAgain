@@ -13,16 +13,19 @@ namespace WGGA.UI
         public T value;
     }
 
-    // 画面をすべてコードで組み立てる。シーンやプレハブの準備は不要。
-    public class GameUI : MonoBehaviour
+    // 画面の動き（会話・選択肢・メニューなど）。見た目は UI/ のプレハブ（なければ UIBuilder が組み立てる）。
+    public partial class GameUI : MonoBehaviour
     {
         const float TypeSpeed = 45f; // 1秒あたりの文字数
 
-        RectTransform canvasRt, stageLayer, charLayer, dialogueLayer, choiceLayer, menuLayer, modalLayer, cardLayer;
+        GameScreenView view;
+        RectTransform canvasRt, stageLayer, charLayer, choiceLayer, menuLayer, modalLayer, cardLayer, fxLayer, dragLayer;
         Image bgImage, bgAccent;
         Text locationText, nameText, bodyText, nextMark;
         GameObject namePlate, dialogueBox, clickCatcher;
         readonly Dictionary<string, RectTransform> charViews = new Dictionary<string, RectTransform>();
+        readonly Dictionary<string, string[]> charPose = new Dictionary<string, string[]>(); // id -> {pos, face}
+        Text activeNext; // いま点滅させている「▼」
 
         bool clicked;
         int modalCount;
@@ -31,150 +34,67 @@ namespace WGGA.UI
         Func<string, CharacterDef> findChar;
         Func<string, ItemDef> findItem;
 
-        public void Build(GameState s, Func<string, CharacterDef> charLookup, Func<string, ItemDef> itemLookup)
+        // screen: Game シーンに置いた GameScreen（プレハブのインスタンス）。
+        public void Build(GameState s, Func<string, CharacterDef> charLookup, Func<string, ItemDef> itemLookup, GameScreenView screen = null)
         {
             state = s;
             findChar = charLookup;
             findItem = itemLookup;
             UIFactory.Init();
 
-            var canvasGo = new GameObject("Canvas", typeof(RectTransform));
-            canvasGo.transform.SetParent(transform, false);
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvasGo.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-            scaler.matchWidthOrHeight = 0.5f;
-            canvasGo.AddComponent<GraphicRaycaster>();
-            canvasRt = (RectTransform)canvasGo.transform;
+            // ふつうは Game シーンに置いた GameScreen を使う。置き忘れたときだけプレハブから出す。
+            if (screen == null) screen = FindAnyObjectByType<GameScreenView>();
+            view = screen != null ? screen : UIPrefabs.Spawn(UIBuilder.GameScreen, transform, UIBuilder.BuildGameScreen);
+            UIFactory.ApplyFont(view.gameObject);
+            canvasRt = (RectTransform)view.transform;
+            stageLayer = view.stageLayer;
+            bgImage = view.background;
+            bgAccent = view.floor;
+            locationText = view.location;
+            charLayer = view.characterLayer;
+            clickCatcher = view.clickCatcher.gameObject;
+            view.clickCatcher.onClick.RemoveAllListeners();
+            view.clickCatcher.onClick.AddListener(() => clicked = true);
+            dialogueBox = view.dialogueBox;
+            bodyText = view.body;
+            nextMark = view.next;
+            namePlate = view.namePlate;
+            nameText = view.speaker;
+            choiceLayer = view.choiceLayer;
+            menuLayer = view.menuLayer;
+            modalLayer = view.modalLayer;
+            cardLayer = view.cardLayer;
+            fxLayer = view.fxLayer != null ? view.fxLayer : cardLayer;
+            dragLayer = view.dragLayer != null ? view.dragLayer : cardLayer;
+            InitCounsel();
 
-            stageLayer = Layer("Stage");
-            bgImage = UIFactory.Panel(stageLayer, "Background", new Color(0.1f, 0.1f, 0.12f), false);
-            UIFactory.Stretch(bgImage.rectTransform);
-            bgAccent = UIFactory.Panel(stageLayer, "Floor", new Color(0.15f, 0.15f, 0.17f), false);
-            UIFactory.Place(bgAccent.rectTransform, Vector2.zero, new Vector2(1, 0.32f), Vector2.zero, Vector2.zero);
-            charLayer = Layer("Characters");
-            locationText = UIFactory.Label(stageLayer, "", 30, UIFactory.Ink);
-            UIFactory.Place(locationText.rectTransform, new Vector2(0, 1), new Vector2(0.6f, 1), new Vector2(40, -90), new Vector2(0, -30));
-            locationText.transform.SetAsLastSibling();
-
-            // 画面のどこをクリックしても会話が進むようにする
-            var catcher = UIFactory.Panel(canvasRt, "ClickCatcher", new Color(0, 0, 0, 0));
-            UIFactory.Stretch(catcher.rectTransform);
-            var cb = catcher.gameObject.AddComponent<Button>();
-            cb.transition = Selectable.Transition.None;
-            cb.onClick.AddListener(() => clicked = true);
-            clickCatcher = catcher.gameObject;
-
-            dialogueLayer = Layer("Dialogue");
-            BuildDialogue();
-            choiceLayer = Layer("Choices");
-            menuLayer = Layer("Menu");
-            modalLayer = Layer("Modals");
-            cardLayer = Layer("Cards");
-            RefreshMenu();
-        }
-
-        RectTransform Layer(string name)
-        {
-            var rt = UIFactory.Rect(name, canvasRt);
-            UIFactory.Stretch(rt);
-            return rt;
-        }
-
-        void BuildDialogue()
-        {
-            var box = UIFactory.Panel(dialogueLayer, "DialogueBox", UIFactory.PanelBg, false);
-            UIFactory.Place(box.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(60, 30), new Vector2(-60, 310));
-            dialogueBox = box.gameObject;
-
-            bodyText = UIFactory.Label(box.transform, "", 36, UIFactory.Ink);
-            UIFactory.Stretch(bodyText.rectTransform, 56, 40, 56, 40);
-
-            nextMark = UIFactory.Label(box.transform, "▼", 26, UIFactory.Dim, TextAnchor.LowerRight);
-            UIFactory.Stretch(nextMark.rectTransform, 0, 16, 28, 0);
-
-            var plate = UIFactory.Panel(dialogueLayer, "NamePlate", UIFactory.Accent, false);
-            UIFactory.Place(plate.rectTransform, Vector2.zero, Vector2.zero, new Vector2(100, 290), new Vector2(420, 356));
-            nameText = UIFactory.Label(plate.transform, "", 32, Color.white, TextAnchor.MiddleCenter);
-            UIFactory.Stretch(nameText.rectTransform);
-            namePlate = plate.gameObject;
-
-            dialogueBox.SetActive(false);
-            namePlate.SetActive(false);
+            // 前回の遊びで残ったものを片づける（シーンに置いた画面を使い回すとき）
+            UIFactory.Clear(charLayer);
+            UIFactory.Clear(cardLayer);
+            ResetStage();
         }
 
         void Update()
         {
-            if (nextMark != null && nextMark.gameObject.activeSelf)
-                nextMark.color = new Color(UIFactory.Dim.r, UIFactory.Dim.g, UIFactory.Dim.b, 0.4f + 0.6f * Mathf.PingPong(Time.unscaledTime * 1.5f, 1f));
+            var mark = activeNext != null ? activeNext : nextMark;
+            if (mark != null && mark.gameObject.activeSelf)
+                mark.color = new Color(mark.color.r, mark.color.g, mark.color.b, 0.4f + 0.6f * Mathf.PingPong(Time.unscaledTime * 1.5f, 1f));
         }
 
-        // ───────── タイトル・章扉 ─────────
-
-        public IEnumerator Title()
-        {
-            bool started = false;
-            var root = UIFactory.Panel(cardLayer, "Title", new Color(0.04f, 0.04f, 0.05f));
-            UIFactory.Stretch(root.rectTransform);
-
-            var stripe = UIFactory.Panel(root.transform, "Stripe", UIFactory.Accent, false);
-            UIFactory.Place(stripe.rectTransform, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, 40), new Vector2(0, 46));
-
-            // 素材の置き場所: Assets/Resources/Art/UI/title_logo.png
-            var logo = UIFactory.LoadArt("Art/UI/title_logo");
-            if (logo != null)
-            {
-                var li = UIFactory.Panel(root.transform, "Logo", Color.white, false);
-                li.sprite = logo;
-                li.preserveAspect = true;
-                UIFactory.Place(li.rectTransform, new Vector2(0.2f, 0.5f), new Vector2(0.8f, 0.5f), new Vector2(0, 60), new Vector2(0, 400));
-            }
-            else
-            {
-                var title = UIFactory.Label(root.transform, "We Got Guns Again", 96, UIFactory.Ink, TextAnchor.LowerCenter);
-                UIFactory.Place(title.rectTransform, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, 60), new Vector2(0, 220));
-            }
-            var sub = UIFactory.Label(root.transform, "カウンセリング・シミュレーション　序章 試作版", 32, UIFactory.Dim, TextAnchor.UpperCenter);
-            UIFactory.Place(sub.rectTransform, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -20), new Vector2(0, 20));
-
-            var buttons = UIFactory.Rect("Buttons", root.transform);
-            UIFactory.Place(buttons, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-220, 140), new Vector2(220, 360));
-            UIFactory.VList(buttons.gameObject, 20, 0);
-            UIFactory.Size(UIFactory.Btn(buttons, "はじめから", 36, () => started = true), 90);
-            UIFactory.Size(UIFactory.Btn(buttons, "終了", 36, Quit), 90);
-
-            while (!started) yield return null;
-            Destroy(root.gameObject);
-        }
-
-        static void Quit()
-        {
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#else
-            Application.Quit();
-#endif
-        }
+        // ───────── 章扉 ─────────
+        // タイトル画面は GameUI.Screens.cs
 
         public IEnumerator Card(string title, string sub)
         {
             HideDialogue();
             bool done = false;
-            var root = UIFactory.Panel(cardLayer, "Card", Color.black);
-            UIFactory.Stretch(root.rectTransform);
-            var t = UIFactory.Label(root.transform, title, 72, UIFactory.Ink, TextAnchor.MiddleCenter);
-            UIFactory.Place(t.rectTransform, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -10), new Vector2(0, 120));
-            var s = UIFactory.Label(root.transform, sub ?? "", 30, UIFactory.Dim, TextAnchor.UpperCenter);
-            UIFactory.Place(s.rectTransform, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -80), new Vector2(0, -30));
-            var hint = UIFactory.Label(root.transform, "クリックで進む", 24, UIFactory.Dim, TextAnchor.LowerCenter);
-            UIFactory.Place(hint.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(0, 40), new Vector2(0, 90));
-            var b = root.gameObject.AddComponent<Button>();
-            b.transition = Selectable.Transition.None;
-            b.onClick.AddListener(() => done = true);
+            var v = UIPrefabs.Spawn(UIBuilder.ChapterCard, cardLayer, UIBuilder.BuildCard);
+            UIFactory.Stretch((RectTransform)v.transform);
+            if (v.title != null) v.title.text = title ?? "";
+            if (v.sub != null) v.sub.text = sub ?? "";
+            v.button.onClick.AddListener(() => done = true);
             while (!done) yield return null;
-            Destroy(root.gameObject);
+            Destroy(v.gameObject);
         }
 
         // ───────── 舞台 ─────────
@@ -184,10 +104,12 @@ namespace WGGA.UI
             foreach (var kv in charViews) Destroy(kv.Value.gameObject);
             charViews.Clear();
             locationText.text = "";
-            bgImage.sprite = UIFactory.White;
+            bgImage.sprite = null;
             bgImage.color = new Color(0.1f, 0.1f, 0.12f);
             bgAccent.gameObject.SetActive(true);
             bgAccent.color = new Color(0.15f, 0.15f, 0.17f);
+            charPose.Clear();
+            EndCounsel();
             HideDialogue();
             UIFactory.Clear(choiceLayer);
             UIFactory.Clear(modalLayer);
@@ -209,7 +131,7 @@ namespace WGGA.UI
                 bgAccent.gameObject.SetActive(false);
                 return;
             }
-            bgImage.sprite = UIFactory.White;
+            bgImage.sprite = null;
             bgAccent.gameObject.SetActive(true);
             bgImage.color = UIFactory.Hex(bg.color, new Color(0.1f, 0.1f, 0.12f));
             bgAccent.color = UIFactory.Hex(bg.accent, bgImage.color * 1.2f);
@@ -218,6 +140,7 @@ namespace WGGA.UI
         public void ShowCharacter(CharacterDef def, string pos, string face)
         {
             HideCharacter(def.id);
+            charPose[def.id] = new[] { pos, face };
             float x = 0.5f;
             float lift = 0f;
             switch (pos)
@@ -225,6 +148,16 @@ namespace WGGA.UI
                 case "left": x = 0.27f; break;
                 case "right": x = 0.73f; break;
                 case "high": lift = 150f; break; // 手すり越しに見上げる構図
+            }
+            if (counselMode)
+            {
+                // カウンセリング画面では、左に「手段」と会話履歴があるので右側に寄せる
+                switch (pos)
+                {
+                    case "left": x = 0.55f; break;
+                    case "right": x = 0.85f; break;
+                    default: x = 0.68f; break;
+                }
             }
 
             var root = UIFactory.Rect("Char_" + def.id, charLayer);
@@ -285,12 +218,14 @@ namespace WGGA.UI
             {
                 foreach (var kv in charViews) Destroy(kv.Value.gameObject);
                 charViews.Clear();
+                charPose.Clear();
                 return;
             }
             if (id != null && charViews.TryGetValue(id, out var rt))
             {
                 Destroy(rt.gameObject);
                 charViews.Remove(id);
+                charPose.Remove(id);
             }
         }
 
@@ -305,6 +240,11 @@ namespace WGGA.UI
 
         public IEnumerator Say(string speakerName, string text)
         {
+            if (counselMode)
+            {
+                yield return CounselSay(speakerName, text);
+                yield break;
+            }
             dialogueBox.SetActive(true);
             bool hasName = !string.IsNullOrEmpty(speakerName);
             namePlate.SetActive(hasName);
@@ -336,6 +276,11 @@ namespace WGGA.UI
 
         public IEnumerator Choice(Option[] options, Result<int> result)
         {
+            if (counselMode)
+            {
+                yield return CounselChoice(options, result);
+                yield break;
+            }
             result.value = -1;
             nextMark.gameObject.SetActive(false);
             clickCatcher.SetActive(false);
@@ -347,8 +292,9 @@ namespace WGGA.UI
             for (int i = 0; i < options.Length; i++)
             {
                 int idx = i;
-                var b = UIFactory.Btn(list, options[i].text, 34, () => result.value = idx, new Color(0.10f, 0.11f, 0.13f, 0.95f));
-                UIFactory.Size(b, 86);
+                var b = UIPrefabs.Spawn(UIBuilder.ChoiceButton, list, UIBuilder.BuildChoiceButton);
+                b.label.text = options[i].text;
+                b.button.onClick.AddListener(() => result.value = idx);
             }
 
             while (result.value < 0) yield return null;
@@ -373,41 +319,30 @@ namespace WGGA.UI
             h.childForceExpandWidth = false;
             h.childForceExpandHeight = true;
 
-            if (state.Unlocked.Contains("karte"))
-                UIFactory.Size(UIFactory.Btn(bar, "カルテ", 28, () => StartCoroutine(Karte(null))), -1, -1, 190);
-            if (state.Unlocked.Contains("war"))
-                UIFactory.Size(UIFactory.Btn(bar, "戦況", 28, () => StartCoroutine(WarReport("戦況報告", null))), -1, -1, 190);
-            if (state.Unlocked.Contains("items"))
-                UIFactory.Size(UIFactory.Btn(bar, "持ち物", 28, () => StartCoroutine(ItemSelect(null, false, new Result<string>()))), -1, -1, 190);
+            if (state.Unlocked.Contains("karte")) MenuButton(bar, "カルテ", () => StartCoroutine(Karte(null)));
+            if (state.Unlocked.Contains("war")) MenuButton(bar, "戦況", () => StartCoroutine(WarReport("戦況報告", null, null, null, null)));
+            if (state.Unlocked.Contains("items")) MenuButton(bar, "持ち物", () => StartCoroutine(ItemSelect(null, false, new Result<string>())));
         }
 
-        // ───────── モーダル共通 ─────────
+        void MenuButton(Transform parent, string text, Action onClick)
+        {
+            var b = UIPrefabs.Spawn(UIBuilder.MenuButton, parent, UIBuilder.BuildMenuButton);
+            b.label.text = text;
+            b.button.onClick.AddListener(() => onClick());
+        }
 
-        RectTransform OpenModal(string title, Vector2 size, Color panelColor, Color titleColor, out RectTransform body, out GameObject root)
+        // ───────── 小窓（新聞・カルテ・SNS）共通 ─────────
+        // 見た目は DocumentModal / KarteModal / SnsModal プレハブ。
+
+        ModalView OpenModal(string path, System.Func<Transform, ModalView> build, out bool[] done)
         {
             modalCount++;
-            var dim = UIFactory.Panel(modalLayer, "Modal", new Color(0, 0, 0, 0.6f));
-            UIFactory.Stretch(dim.rectTransform);
-            root = dim.gameObject;
-
-            var panel = UIFactory.Panel(dim.transform, "Panel", panelColor);
-            var prt = panel.rectTransform;
-            prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f);
-            prt.sizeDelta = size;
-
-            var t = UIFactory.Label(panel.transform, title, 40, titleColor, TextAnchor.MiddleLeft);
-            UIFactory.Place(t.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(40, -90), new Vector2(-40, -20));
-
-            body = UIFactory.Rect("Body", panel.transform);
-            UIFactory.Stretch(body, 30, 120, 30, 100);
-            return prt;
-        }
-
-        Button FooterButton(RectTransform panel, string text, Action onClick)
-        {
-            var b = UIFactory.Btn(panel, text, 30, onClick, UIFactory.Accent, Color.white);
-            UIFactory.Place((RectTransform)b.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-180, 24), new Vector2(180, 96));
-            return b;
+            var v = UIPrefabs.Spawn(path, modalLayer, build);
+            UIFactory.Stretch((RectTransform)v.transform);
+            var flag = new bool[1];
+            done = flag;
+            if (v.closeButton != null) v.closeButton.onClick.AddListener(() => flag[0] = true);
+            return v;
         }
 
         void CloseModal(GameObject root)
@@ -421,217 +356,85 @@ namespace WGGA.UI
 
         public IEnumerator Document(string paperName, string headline, string[] lines)
         {
-            bool done = false;
-            var ink = new Color(0.12f, 0.11f, 0.10f);
-            var panel = OpenModal(paperName ?? "", new Vector2(1200, 860), new Color(0.88f, 0.86f, 0.80f), ink, out var body, out var root);
-            UIFactory.VList(body.gameObject, 18, 12);
-            var rule = UIFactory.Panel(body, "Rule", ink, false);
-            UIFactory.Size(rule, 4, 4);
-            UIFactory.Size(UIFactory.Label(body, headline ?? "", 72, ink, TextAnchor.MiddleLeft), 100);
-            if (lines != null)
-                foreach (var l in lines)
-                    UIFactory.Label(body, l, 30, ink);
-            FooterButton(panel, "閉じる", () => done = true);
-            while (!done) yield return null;
-            CloseModal(root);
+            var v = OpenModal(UIBuilder.DocumentModal, UIBuilder.BuildDocumentModal, out var done);
+            if (v.title != null) v.title.text = paperName ?? "";
+            if (v.headline != null) v.headline.text = headline ?? "";
+            if (v.body != null) v.body.text = lines != null ? string.Join("\n", lines) : "";
+            while (!done[0]) yield return null;
+            CloseModal(v.gameObject);
         }
 
-        // ───────── 戦況報告 ─────────
-
-        public IEnumerator WarReport(string title, string[] lines)
-        {
-            bool done = false;
-            var panel = OpenModal(title ?? "戦況報告", new Vector2(1240, 860), UIFactory.PanelBg, UIFactory.Ink, out var body, out var root);
-            UIFactory.VList(body.gameObject, 16, 10);
-
-            for (int i = 0; i < GameState.FrontIds.Length; i++)
-            {
-                int st = state.Fronts[GameState.FrontIds[i]];
-                var row = UIFactory.Panel(body, "Front", new Color(0.13f, 0.14f, 0.17f), false);
-                UIFactory.Size(row, 96, 96);
-                var name = UIFactory.Label(row.transform, $"{GameState.FrontNames[i]}（{GameState.FrontRoles[i]}）", 34, UIFactory.Ink, TextAnchor.MiddleLeft);
-                UIFactory.Stretch(name.rectTransform, 30, 0, 260, 0);
-                var badge = UIFactory.Panel(row.transform, "Status", UIFactory.StatusColor(st), false);
-                UIFactory.Place(badge.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-230, -32), new Vector2(-30, 32));
-                var bt = UIFactory.Label(badge.transform, GameState.StatusNames[st], 32, Color.white, TextAnchor.MiddleCenter);
-                UIFactory.Stretch(bt.rectTransform);
-            }
-
-            if (lines != null && lines.Length > 0)
-            {
-                UIFactory.Size(UIFactory.Panel(body, "Space", new Color(0, 0, 0, 0), false), 10, 10);
-                foreach (var l in lines)
-                    UIFactory.Label(body, l, 30, UIFactory.Ink);
-            }
-
-            FooterButton(panel, "閉じる", () => done = true);
-            while (!done) yield return null;
-            CloseModal(root);
-        }
+        // 戦況報告・アイテム・進路の提案は GameUI.Screens.cs
 
         // ───────── カルテ ─────────
 
         public IEnumerator Karte(string[] studentIds)
         {
-            bool done = false;
-            var paper = new Color(0.93f, 0.92f, 0.88f);
-            var ink = new Color(0.14f, 0.16f, 0.22f);
-            var panel = OpenModal("カルテ", new Vector2(1240, 900), paper, ink, out var body, out var root);
-            var content = UIFactory.ScrollList(body, 14, 12);
+            var v = OpenModal(UIBuilder.KarteModal, UIBuilder.BuildKarteModal, out var done);
 
             var targets = new List<string>();
             foreach (var n in state.Karte)
                 if (!targets.Contains(n.target)) targets.Add(n.target);
-
-            if (targets.Count == 0)
-                UIFactory.Label(content, "まだ何も書いていない。", 30, ink);
+            if (v.emptyText != null) v.emptyText.gameObject.SetActive(targets.Count == 0);
 
             foreach (var id in targets)
             {
                 var def = findChar(id);
-                UIFactory.Size(UIFactory.Label(content, def != null ? def.name : id, 38, UIFactory.Accent), 56);
+                var e = UIPrefabs.Spawn(UIBuilder.KarteEntry, v.content, UIBuilder.BuildKarteEntry);
+                if (e.studentName != null) e.studentName.text = def != null ? def.name : id;
+                var lines = new List<string>();
                 foreach (var n in state.Karte)
-                    if (n.target == id)
-                        UIFactory.Label(content, "・" + n.text, 30, ink);
+                    if (n.target == id) lines.Add("・" + n.text);
+                if (e.notes != null) e.notes.text = string.Join("\n", lines);
             }
 
-            FooterButton(panel, "閉じる", () => done = true);
-            while (!done) yield return null;
-            CloseModal(root);
-        }
-
-        // ───────── アイテム ─────────
-
-        public IEnumerator ItemSelect(string prompt, bool selectable, Result<string> result)
-        {
-            result.value = null;
-            bool done = false;
-            var panel = OpenModal(selectable ? "アイテムを使う" : "持ち物", new Vector2(1240, 900), UIFactory.PanelBg, UIFactory.Ink, out var body, out var root);
-            var content = UIFactory.ScrollList(body, 14, 10);
-            if (!string.IsNullOrEmpty(prompt))
-                UIFactory.Label(content, prompt, 30, UIFactory.Dim);
-
-            if (state.Inventory.Count == 0)
-                UIFactory.Label(content, "何も持っていない。", 30, UIFactory.Dim);
-
-            foreach (var itemId in state.Inventory)
-            {
-                var def = findItem(itemId);
-                var row = UIFactory.Panel(content, "Item", new Color(0.13f, 0.14f, 0.17f), false);
-                UIFactory.VList(row.gameObject, 6, 20);
-                UIFactory.Label(row.transform, def != null ? $"{def.name}　〔{def.kind}〕" : itemId, 32, UIFactory.Ink);
-                if (def != null && !string.IsNullOrEmpty(def.desc))
-                    UIFactory.Label(row.transform, def.desc, 26, UIFactory.Dim);
-                bool usable = IsItemUsable(def);
-                if (!usable)
-                {
-                    // 信頼が育つまでは使えない。数値は出さず、言葉だけで知らせる。
-                    string why = def != null && !string.IsNullOrEmpty(def.lockedText) ? def.lockedText : "今はまだ、使える雰囲気ではない。";
-                    UIFactory.Label(row.transform, "（" + why + "）", 26, new Color(0.75f, 0.55f, 0.35f));
-                }
-                else if (selectable)
-                {
-                    string captured = itemId;
-                    UIFactory.Size(UIFactory.Btn(row.transform, "これを使う", 28, () => { result.value = captured; done = true; }, UIFactory.Accent, Color.white), 64);
-                }
-            }
-
-            FooterButton(panel, selectable ? "使わない" : "閉じる", () => done = true);
-            while (!done) yield return null;
-            CloseModal(root);
-        }
-
-        public bool IsItemUsable(ItemDef def)
-        {
-            if (def == null || string.IsNullOrEmpty(def.unlockVar)) return true;
-            return state.Get(def.unlockVar) >= Mathf.Max(1, def.unlockValue);
+            while (!done[0]) yield return null;
+            CloseModal(v.gameObject);
         }
 
         // ───────── SNS ─────────
 
         public IEnumerator Sns(string title, Post[] posts)
         {
-            bool done = false;
-            var panel = OpenModal(title ?? "SNS", new Vector2(820, 980), new Color(0.97f, 0.97f, 0.98f), new Color(0.1f, 0.1f, 0.12f), out var body, out var root);
-            var content = UIFactory.ScrollList(body, 18, 6);
-            var ink = new Color(0.12f, 0.12f, 0.14f);
-            var sub = new Color(0.45f, 0.46f, 0.50f);
+            var v = OpenModal(UIBuilder.SnsModal, UIBuilder.BuildSnsModal, out var done);
+            if (v.title != null && !string.IsNullOrEmpty(title)) v.title.text = title;
+            if (v.emptyText != null) v.emptyText.gameObject.SetActive(posts == null || posts.Length == 0);
 
             if (posts != null)
                 foreach (var p in posts)
                 {
-                    var card = UIFactory.Panel(content, "Post", Color.white, false);
-                    UIFactory.VList(card.gameObject, 10, 22);
-                    UIFactory.Label(card.transform, $"{p.author}　{p.handle}", 26, sub);
-                    UIFactory.Label(card.transform, p.text, 30, ink);
-                    if (!string.IsNullOrEmpty(p.photo))
+                    var post = p;
+                    var c = UIPrefabs.Spawn(UIBuilder.SnsPost, v.content, UIBuilder.BuildSnsPost);
+                    if (c.author != null) c.author.text = $"{p.author}　{p.handle}";
+                    if (c.text != null) c.text.text = p.text;
+                    bool hasPhoto = !string.IsNullOrEmpty(p.photo);
+                    if (c.photo != null)
                     {
-                        var photo = UIFactory.Panel(card.transform, "Photo", UIFactory.Hex(p.photoColor, new Color(0.6f, 0.6f, 0.65f)), false);
-                        UIFactory.Size(photo, 260, 260);
-                        var cap = UIFactory.Label(photo.transform, "［写真］" + p.photo, 24, new Color(1, 1, 1, 0.9f), TextAnchor.LowerLeft);
-                        UIFactory.Stretch(cap.rectTransform, 16, 12, 16, 12);
+                        c.photo.gameObject.SetActive(hasPhoto);
+                        if (hasPhoto) c.photo.color = UIFactory.Hex(p.photoColor, c.photo.color);
                     }
-                    if (!string.IsNullOrEmpty(p.noteText))
+                    if (c.photoCaption != null) c.photoCaption.text = hasPhoto ? "［写真］" + p.photo : "";
+                    bool canNote = !string.IsNullOrEmpty(p.noteText);
+                    if (c.noted != null) c.noted.gameObject.SetActive(false);
+                    if (c.noteButton != null)
                     {
-                        var post = p;
-                        var holder = UIFactory.Rect("NoteHolder", card.transform);
-                        UIFactory.VList(holder.gameObject, 0, 0);
-                        Button btn = null;
-                        btn = UIFactory.Btn(holder, "気になる", 26, () =>
+                        c.noteButton.gameObject.SetActive(canNote);
+                        var card = c;
+                        c.noteButton.onClick.AddListener(() =>
                         {
                             state.AddNote(post.noteTarget, post.noteText);
-                            Destroy(btn.gameObject);
-                            UIFactory.Label(holder, "（カルテに書き留めた）" + post.noteText, 26, UIFactory.Accent);
-                        }, new Color(0.88f, 0.89f, 0.92f), ink);
-                        UIFactory.Size(btn, 60);
+                            card.noteButton.gameObject.SetActive(false);
+                            if (card.noted != null)
+                            {
+                                card.noted.text = "（カルテに書き留めた）" + post.noteText;
+                                card.noted.gameObject.SetActive(true);
+                            }
+                        });
                     }
                 }
 
-            FooterButton(panel, "スマホを置く", () => done = true);
-            while (!done) yield return null;
-            CloseModal(root);
-        }
-
-        // ───────── 進路の提案 ─────────
-
-        public IEnumerator Course(string targetName, string prompt, Option[] options, Result<int> result)
-        {
-            result.value = -1;
-            var panel = OpenModal($"進路の提案　{targetName}", new Vector2(1300, 980), UIFactory.PanelBg, UIFactory.Ink, out var body, out var root);
-            var content = UIFactory.ScrollList(body, 14, 10);
-
-            // 3つの戦線の状況だけは見せる（生徒の数値は見せない）
-            var fronts = UIFactory.Rect("Fronts", content);
-            var h = fronts.gameObject.AddComponent<HorizontalLayoutGroup>();
-            h.spacing = 12;
-            h.childControlWidth = true;
-            h.childControlHeight = true;
-            h.childForceExpandWidth = true;
-            UIFactory.Size(fronts, 70, 70);
-            for (int i = 0; i < GameState.FrontIds.Length; i++)
-            {
-                int st = state.Fronts[GameState.FrontIds[i]];
-                var b = UIFactory.Panel(fronts, "Front", UIFactory.StatusColor(st), false);
-                var t = UIFactory.Label(b.transform, $"{GameState.FrontNames[i]}：{GameState.StatusNames[st]}", 28, Color.white, TextAnchor.MiddleCenter);
-                UIFactory.Stretch(t.rectTransform);
-            }
-
-            if (!string.IsNullOrEmpty(prompt))
-                UIFactory.Label(content, prompt, 30, UIFactory.Dim);
-
-            for (int i = 0; i < options.Length; i++)
-            {
-                int idx = i;
-                var o = options[i];
-                string label = string.IsNullOrEmpty(o.desc) ? o.text : $"{o.text}\n{o.desc}";
-                var btn = UIFactory.Btn(content, label, 28, () => result.value = idx);
-                var txt = btn.GetComponentInChildren<Text>();
-                txt.alignment = TextAnchor.MiddleLeft;
-                UIFactory.Size(btn, 110);
-            }
-
-            while (result.value < 0) yield return null;
-            CloseModal(root);
+            while (!done[0]) yield return null;
+            CloseModal(v.gameObject);
         }
     }
 }

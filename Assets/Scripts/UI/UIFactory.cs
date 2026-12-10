@@ -11,14 +11,47 @@ namespace WGGA.UI
         public static Font MainFont;
         static Sprite white, circle;
 
-        public static readonly Color Ink = new Color(0.92f, 0.92f, 0.90f);
-        public static readonly Color Dim = new Color(0.62f, 0.64f, 0.66f);
-        public static readonly Color PanelBg = new Color(0.07f, 0.08f, 0.10f, 0.92f);
+        // 色はUI案（Designキャンバス）にそろえる。黒基調＋金。
+        public static readonly Color Ink = Rgb(0xEC, 0xE6, 0xDA);       // 本文
+        public static readonly Color Sub = Rgb(0xCF, 0xC7, 0xB8);       // 補足
+        public static readonly Color Dim = Rgb(0xA9, 0xA2, 0x93);       // さらに弱い文字
+        public static readonly Color Gold = Rgb(0xC9, 0xA4, 0x5C);      // 強調・ボタン
+        public static readonly Color GoldLight = Rgb(0xE2, 0xC2, 0x7F); // 見出し・選択中
+        public static readonly Color GoldDark = Rgb(0x6B, 0x5A, 0x2E);  // 明るい紙の上の見出し
+        public static readonly Color OnGold = Rgb(0x14, 0x14, 0x13);    // 金の上の文字
+        public static readonly Color Night = Rgb(0x12, 0x18, 0x22);     // 全画面の画面の地
+        public static readonly Color PanelBg = new Color(12 / 255f, 16 / 255f, 25 / 255f, 0.94f);
+        public static readonly Color Glass = new Color(8 / 255f, 10 / 255f, 14 / 255f, 0.62f); // 半透明パネル
+        public static readonly Color Line = new Color(236 / 255f, 230 / 255f, 218 / 255f, 0.18f);
+        public static readonly Color Tint = new Color(236 / 255f, 230 / 255f, 218 / 255f, 0.05f); // うすい面
         public static readonly Color ButtonBg = new Color(0.16f, 0.18f, 0.21f, 1f);
-        public static readonly Color Accent = new Color(0.72f, 0.20f, 0.18f, 1f);
+        public static readonly Color Accent = Gold;
+
+        public static Color Rgb(int r, int g, int b, float a = 1f)
+        {
+            return new Color(r / 255f, g / 255f, b / 255f, a);
+        }
+
+        // エディタでプレハブを作るときは、プロジェクト内の資産フォントだけを使う（OSフォントは保存できない）
+        public static void InitForBake()
+        {
+            var custom = Resources.LoadAll<Font>("Fonts");
+            MainFont = custom != null && custom.Length > 0 ? custom[0] : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        }
+
+        // プレハブから出した画面の文字に、使うフォントを当てる。
+        // チームがプレハブで別のフォントを指定した場合はそれを残す。
+        public static void ApplyFont(GameObject root)
+        {
+            foreach (var t in root.GetComponentsInChildren<Text>(true))
+                if (t.font == null || t.font.name == "LegacyRuntime" || t.font.name == "Arial")
+                    t.font = MainFont;
+        }
 
         public static void Init()
         {
+            // シーンをまたいでも同じフォントを使い回す
+            if (MainFont != null && MainFont.name != "LegacyRuntime") return;
             // 素材の置き場所: Assets/Resources/Fonts/ に .ttf / .otf を1つ置くとそれを使う。
             var custom = Resources.LoadAll<Font>("Fonts");
             if (custom != null && custom.Length > 0)
@@ -124,7 +157,7 @@ namespace WGGA.UI
         {
             var rt = Rect(name, parent);
             var img = rt.gameObject.AddComponent<Image>();
-            img.sprite = White;
+            // sprite は付けない（なしでも単色の四角になる）。プレハブに保存しても参照が切れないように。
             img.color = color;
             img.raycastTarget = raycast;
             return img;
@@ -157,6 +190,7 @@ namespace WGGA.UI
             colors.disabledColor = new Color(0.5f, 0.5f, 0.5f, 0.6f);
             btn.colors = colors;
             var label = Label(img.transform, text, size, fg ?? Ink, TextAnchor.MiddleCenter);
+            label.name = "Label";
             Stretch(label.rectTransform, 16, 6, 16, 6);
             if (onClick != null) btn.onClick.AddListener(() => onClick());
             return btn;
@@ -220,15 +254,126 @@ namespace WGGA.UI
                 UnityEngine.Object.Destroy(t.GetChild(i).gameObject);
         }
 
+        // 優勢・拮抗・苦戦・危機の色（UI案の戦況報告と同じ）。上に載せる文字は OnGold。
         public static Color StatusColor(int status)
         {
             switch (status)
             {
-                case 0: return new Color(0.25f, 0.55f, 0.40f);
-                case 1: return new Color(0.45f, 0.48f, 0.52f);
-                case 2: return new Color(0.75f, 0.52f, 0.18f);
-                default: return new Color(0.75f, 0.18f, 0.16f);
+                case 0: return Rgb(0x9C, 0xC5, 0x9A);
+                case 1: return Rgb(0x8F, 0xB0, 0xD4);
+                case 2: return Rgb(0xE2, 0xC2, 0x7F);
+                default: return Rgb(0xE5, 0x8F, 0x74);
             }
+        }
+
+        // 四角い枠線。レイアウトには影響しない。
+        // 戻り値は4辺をまとめた "Frame"。色を変えるときは SetFrameColor。
+        public static RectTransform Border(Transform target, Color color, float width = 1.5f, bool top = true, bool bottom = true, bool left = true, bool right = true)
+        {
+            var frame = Rect("Frame", target);
+            Stretch(frame);
+            frame.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            if (top) Edge(frame, color, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -width), Vector2.zero);
+            if (bottom) Edge(frame, color, Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, width));
+            if (left) Edge(frame, color, Vector2.zero, new Vector2(0, 1), Vector2.zero, new Vector2(width, 0));
+            if (right) Edge(frame, color, new Vector2(1, 0), Vector2.one, new Vector2(-width, 0), Vector2.zero);
+            return frame;
+        }
+
+        static void Edge(Transform target, Color color, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
+        {
+            var img = Panel(target, "Edge", color, false);
+            Place(img.rectTransform, aMin, aMax, oMin, oMax);
+        }
+
+        public static void SetFrameColor(Transform frame, Color color)
+        {
+            if (frame == null) return;
+            foreach (var img in frame.GetComponentsInChildren<Image>(true)) img.color = color;
+        }
+
+        static Sprite fadeRight;
+
+        // 左が濃く右へ消える横グラデーション（白。色は Image.color で付ける）
+        public static Sprite FadeRight
+        {
+            get
+            {
+                if (fadeRight == null)
+                {
+                    const int w = 256;
+                    var tex = new Texture2D(w, 1, TextureFormat.RGBA32, false);
+                    tex.wrapMode = TextureWrapMode.Clamp;
+                    for (int x = 0; x < w; x++)
+                    {
+                        float t = x / (float)(w - 1);
+                        float a = 1f - Mathf.SmoothStep(0f, 1f, t);
+                        tex.SetPixel(x, 0, new Color(1, 1, 1, a));
+                    }
+                    tex.Apply();
+                    fadeRight = Sprite.Create(tex, new Rect(0, 0, w, 1), new Vector2(0.5f, 0.5f));
+                }
+                return fadeRight;
+            }
+        }
+
+        static Sprite glow, ring;
+
+        // 中心が明るく外へ消える丸（反応エフェクトの光）
+        public static Sprite Glow
+        {
+            get
+            {
+                if (glow == null) glow = RadialSprite(d => Mathf.Pow(1f - Mathf.Clamp01(d), 2f));
+                return glow;
+            }
+        }
+
+        // 細い輪（反応エフェクトの波紋）
+        public static Sprite Ring
+        {
+            get
+            {
+                if (ring == null) ring = RadialSprite(d => Mathf.Clamp01(1f - Mathf.Abs(d - 0.9f) / 0.07f));
+                return ring;
+            }
+        }
+
+        // d は中心0〜縁1の距離。返り値がその点の不透明度。
+        static Sprite RadialSprite(Func<float, float> alpha)
+        {
+            const int size = 256;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            float r = size / 2f;
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(r, r)) / r;
+                tex.SetPixel(x, y, new Color(1, 1, 1, d > 1f ? 0f : alpha(d)));
+            }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        }
+
+        // 1行で書いたときの文字幅（折り返し前）
+        public static float TextWidth(Text t, string s)
+        {
+            var settings = t.GetGenerationSettings(Vector2.zero);
+            return t.cachedTextGeneratorForLayout.GetPreferredWidth(s ?? "", settings) / t.pixelsPerUnit;
+        }
+
+        // 横並びのレイアウト
+        public static HorizontalLayoutGroup HList(GameObject go, float spacing, int padding, bool expandWidth = true)
+        {
+            var h = go.AddComponent<HorizontalLayoutGroup>();
+            h.spacing = spacing;
+            h.padding = new RectOffset(padding, padding, padding, padding);
+            h.childControlWidth = true;
+            h.childControlHeight = true;
+            h.childForceExpandWidth = expandWidth;
+            h.childForceExpandHeight = true;
+            return h;
         }
     }
 }
