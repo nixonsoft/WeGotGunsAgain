@@ -45,7 +45,7 @@
 | `sns` | 下の例 | SNS を開く |
 | `course` | 下の例 | 進路の提案 |
 | `ifCourse` | `{"op":"ifCourse","var":"course_mashiro","text":"front","jump":"cr_front"}` | 進路の提案で選んだ値で飛ぶ |
-| `end` | `{"op":"end","title":"第1章　終","text":"第2章へ続く"}` | 終わりの扉を出し、タイトルへ戻る |
+| `end` | `{"op":"end","title":"第1章　終","text":"第2章へ続く"}` | シナリオを終え、Ending シーンに title と text を出す（「タイトルへ」で戻る） |
 
 ### choice
 
@@ -96,6 +96,8 @@
 | `student` | 生徒への好感度。`counselStart` 〜 `counselEnd` の間だけ、その面談の生徒（`target`）に入る |
 | `assistant` | 助手への好感度 |
 | `taboo` | 禁忌肢。`student` を書いていなければ -1 として数える |
+
+カウンセリング画面では、選んだときの反応エフェクトもこの欄で決まります（手段を立ち絵へドラッグしても、クリックしても出る）: `student` が +1 なら金の光、0 なら白い波紋、-1 なら青灰の光とひび、`taboo` なら暗転と揺れ。
 
 判定（値は `Assets/Scripts/Core/CounselRules.cs` で変えられます）:
 - 面談ごと: 6回選ぶ想定で 4ポイント未満なら戦況が1段階悪化。回数が違う面談は同じ割合で決める（3回なら2）。`counselStart` に `"need":4` で直接指定、`"id":"support"` で悪化させる戦線を指定（省くと前線）。

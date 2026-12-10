@@ -30,6 +30,7 @@ namespace WGGA.UI
         public Text turnHead;
         public Text turnText;
         public Text affectionText; // 好感度のテスト表示（CounselRules.ShowAffection が false なら出ない）
+        public ChoiceDropZone dropZone; // 手段を落とす場所（立ち絵のあたり）
 
         [Header("ふつうの会話ウィンドウ")]
         public GameObject dialogueBox;
@@ -43,5 +44,7 @@ namespace WGGA.UI
         public RectTransform menuLayer;
         public RectTransform modalLayer;
         public RectTransform cardLayer;
+        public RectTransform fxLayer;    // 反応エフェクト（ReactionFx）を出す場所
+        public RectTransform dragLayer;  // ドラッグ中の手段を出す場所（いちばん上）
     }
 }

@@ -7,7 +7,7 @@ using WGGA.Data;
 
 namespace WGGA.UI
 {
-    // 全画面の画面: タイトル・戦況報告・進路の提案・所持品
+    // 全画面の画面: 戦況報告・進路の提案・所持品
     // 見た目はプレハブ（Assets/Resources/UI/）側で変えられる。ここは中身を入れて、押されたら返すだけ。
     public partial class GameUI
     {
@@ -20,54 +20,7 @@ namespace WGGA.UI
             return v;
         }
 
-        // ───────── タイトル ─────────
-
-        public IEnumerator Title()
-        {
-            bool started = false;
-            var v = UIPrefabs.Spawn(UIBuilder.TitleScreen, cardLayer, UIBuilder.BuildTitle);
-            UIFactory.Stretch((RectTransform)v.transform);
-
-            if (v.shade != null && v.shade.sprite == null) v.shade.sprite = UIFactory.FadeRight;
-            // 背景の置き場所: Assets/Resources/Art/UI/title_bg.png（なければカウンセリング室の背景）
-            if (v.background != null && v.background.sprite == null)
-            {
-                var bg = UIFactory.LoadArt("Art/UI/title_bg") ?? UIFactory.LoadArt("Art/Backgrounds/counsel");
-                if (bg != null) v.background.sprite = bg;
-                else v.background.gameObject.SetActive(false);
-            }
-            // ロゴの置き場所: Assets/Resources/Art/UI/title_logo.png
-            var logo = UIFactory.LoadArt("Art/UI/title_logo");
-            if (logo != null && v.logo != null)
-            {
-                v.logo.sprite = logo;
-                v.logo.gameObject.SetActive(true);
-                if (v.titleText != null) v.titleText.gameObject.SetActive(false);
-            }
-
-            if (v.startButton != null) v.startButton.onClick.AddListener(() => started = true);
-            if (v.quitButton != null) v.quitButton.onClick.AddListener(Quit);
-            // まだ作っていない項目は押せないようにしておく
-            foreach (var b in new[] { v.continueButton, v.recordButton, v.settingsButton })
-            {
-                if (b == null) continue;
-                var bv = b.GetComponent<ButtonView>();
-                if (bv != null) bv.SetInteractable(false);
-                else b.interactable = false;
-            }
-
-            while (!started) yield return null;
-            Destroy(v.gameObject);
-        }
-
-        static void Quit()
-        {
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#else
-            Application.Quit();
-#endif
-        }
+        // タイトル画面は Title シーン（TitleController）、エンディングは Ending シーン（EndingController）
 
         // ───────── 戦況報告 ─────────
         // title は「戦況報告　12月3日 朝」のように書くと、全角スペースの後ろが見出しの上の小さな文字になる。

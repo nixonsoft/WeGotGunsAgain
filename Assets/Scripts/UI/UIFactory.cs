@@ -50,6 +50,8 @@ namespace WGGA.UI
 
         public static void Init()
         {
+            // シーンをまたいでも同じフォントを使い回す
+            if (MainFont != null && MainFont.name != "LegacyRuntime") return;
             // 素材の置き場所: Assets/Resources/Fonts/ に .ttf / .otf を1つ置くとそれを使う。
             var custom = Resources.LoadAll<Font>("Fonts");
             if (custom != null && custom.Length > 0)
@@ -313,6 +315,45 @@ namespace WGGA.UI
                 }
                 return fadeRight;
             }
+        }
+
+        static Sprite glow, ring;
+
+        // 中心が明るく外へ消える丸（反応エフェクトの光）
+        public static Sprite Glow
+        {
+            get
+            {
+                if (glow == null) glow = RadialSprite(d => Mathf.Pow(1f - Mathf.Clamp01(d), 2f));
+                return glow;
+            }
+        }
+
+        // 細い輪（反応エフェクトの波紋）
+        public static Sprite Ring
+        {
+            get
+            {
+                if (ring == null) ring = RadialSprite(d => Mathf.Clamp01(1f - Mathf.Abs(d - 0.9f) / 0.07f));
+                return ring;
+            }
+        }
+
+        // d は中心0〜縁1の距離。返り値がその点の不透明度。
+        static Sprite RadialSprite(Func<float, float> alpha)
+        {
+            const int size = 256;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            float r = size / 2f;
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(r, r)) / r;
+                tex.SetPixel(x, y, new Color(1, 1, 1, d > 1f ? 0f : alpha(d)));
+            }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
         }
 
         // 1行で書いたときの文字幅（折り返し前）

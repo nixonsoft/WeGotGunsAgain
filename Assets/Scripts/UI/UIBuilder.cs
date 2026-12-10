@@ -6,8 +6,9 @@ namespace WGGA.UI
 {
     // 画面とパーツの「最初の形」を組み立てる。
     //   ・エディタのメニュー「WGGA > UIプレハブとシーンを作る」は、これでプレハブを作って保存する。
-    //   ・プレハブが Assets/Resources/UI/ にあれば、ゲームはプレハブを使う（エディタで直した見た目が出る）。
-    //   ・プレハブがないときだけ、ゲーム中にこれで組み立てる（今までどおり ▶ だけで動く）。
+    //   ・ゲームは Assets/Resources/UI/ のプレハブを使う（エディタで直した見た目が出る）。
+    //     ここを直してもプレハブは変わらない。見た目の調整はプレハブ側で行う。
+    //   ・プレハブを消してしまったときだけ、ゲーム中にこれで組み立てる（予備）。
     // 寸法は 1920×1080 基準（UI案 1280×720 の1.5倍）。
     public static class UIBuilder
     {
@@ -17,6 +18,14 @@ namespace WGGA.UI
         public const string WarReportScreen = "WarReportScreen";
         public const string CourseScreen = "CourseScreen";
         public const string ItemScreen = "ItemScreen";
+        public const string ChapterCard = "ChapterCard";
+        public const string EndingScreen = "EndingScreen";
+        public const string DocumentModal = "DocumentModal";
+        public const string KarteModal = "KarteModal";
+        public const string SnsModal = "SnsModal";
+        public const string SnsPost = "Parts/SnsPost";
+        public const string KarteEntry = "Parts/KarteEntry";
+        public const string ReactionFx = "Parts/ReactionFx";
         public const string ChoiceButton = "Parts/ChoiceButton";
         public const string MeansButton = "Parts/MeansButton";
         public const string MeansTab = "Parts/MeansTab";
@@ -36,6 +45,11 @@ namespace WGGA.UI
             (WarReportScreen, p => BuildWarReport(p)),
             (CourseScreen, p => BuildCourse(p)),
             (ItemScreen, p => BuildItemScreen(p)),
+            (ChapterCard, p => BuildCard(p)),
+            (EndingScreen, p => BuildEnding(p)),
+            (DocumentModal, p => BuildDocumentModal(p)),
+            (KarteModal, p => BuildKarteModal(p)),
+            (SnsModal, p => BuildSnsModal(p)),
             (ChoiceButton, p => BuildChoiceButton(p)),
             (MeansButton, p => BuildMeansButton(p)),
             (MeansTab, p => BuildMeansTab(p)),
@@ -46,6 +60,9 @@ namespace WGGA.UI
             (CourseCard, p => BuildCourseCard(p)),
             (ItemSlot, p => BuildItemSlot(p)),
             (ItemTab, p => BuildItemTab(p)),
+            (SnsPost, p => BuildSnsPost(p)),
+            (KarteEntry, p => BuildKarteEntry(p)),
+            (ReactionFx, p => BuildReactionFx(p)),
         };
 
         static RectTransform Root(string name, Transform parent)
@@ -107,9 +124,25 @@ namespace WGGA.UI
             BuildDialogueLayer(v, Layer("Dialogue", root));
             v.choiceLayer = Layer("Choices", root);
             v.menuLayer = Layer("Menu", root);
+            v.fxLayer = Layer("Fx", root);
             v.modalLayer = Layer("Modals", root);
             v.cardLayer = Layer("Cards", root);
+            v.dragLayer = Layer("Drag", root);
             return v;
+        }
+
+        // タイトル・エンディングのシーンに置く Canvas（GameScreen は自前の Canvas を持つ）
+        public static RectTransform BuildCanvas(string name)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            var canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = go.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+            go.AddComponent<GraphicRaycaster>();
+            return (RectTransform)go.transform;
         }
 
         static void BuildDialogueLayer(GameScreenView v, RectTransform layer)
@@ -140,6 +173,21 @@ namespace WGGA.UI
         {
             const float colLeft = 24f, colWidth = 660f, meansHeight = 372f;
             v.counselRoot = layer.gameObject;
+
+            // 手段を落とす場所（立ち絵のあたり）。パネルより後ろに置く
+            var zoneRt = UIFactory.Rect("DropZone", layer);
+            UIFactory.Place(zoneRt, new Vector2(0.4f, 0), Vector2.one, new Vector2(0, 24), new Vector2(-24, -24));
+            var zone = zoneRt.gameObject.AddComponent<ChoiceDropZone>();
+            zone.area = zoneRt.gameObject.AddComponent<Image>();
+            zone.area.color = new Color(0, 0, 0, 0);
+            zone.area.raycastTarget = false;
+            zone.highlight = UIFactory.Panel(zoneRt, "Highlight", new Color(0.89f, 0.76f, 0.50f, 0.08f), false);
+            UIFactory.Stretch(zone.highlight.rectTransform);
+            UIFactory.Border(zone.highlight.transform, new Color(0.89f, 0.76f, 0.50f, 0.6f), 2f);
+            zone.hint = UIFactory.Label(zone.highlight.transform, "ここで手を離す", 24, UIFactory.GoldLight, TextAnchor.LowerCenter);
+            UIFactory.Stretch(zone.hint.rectTransform, 0, 30, 0, 0);
+            zone.highlight.gameObject.SetActive(false);
+            v.dropZone = zone;
 
             var col = UIFactory.Rect("LeftColumn", layer);
             UIFactory.Place(col, Vector2.zero, new Vector2(0, 1), new Vector2(colLeft, 24), new Vector2(colLeft + colWidth, -24));
@@ -247,6 +295,8 @@ namespace WGGA.UI
             var sle = UIFactory.Size(v.sub, -1, -1, 110);
             sle.minWidth = 110;
             UIFactory.Size(v, 72);
+            // 立ち絵へドラッグして選べる
+            v.gameObject.AddComponent<ChoiceDrag>().view = v;
             return v;
         }
 
@@ -424,6 +474,221 @@ namespace WGGA.UI
             v.label.text = text;
             UIFactory.Size(v, 66, 66);
             return v.button;
+        }
+
+        // ───────── 章扉・エンディング ─────────
+
+        public static CardView BuildCard(Transform parent)
+        {
+            var root = Root("ChapterCard", parent);
+            var bg = root.gameObject.AddComponent<Image>();
+            bg.color = Color.black;
+            var v = root.gameObject.AddComponent<CardView>();
+            v.button = root.gameObject.AddComponent<Button>();
+            v.button.transition = Selectable.Transition.None;
+            v.title = UIFactory.Label(root, "", 72, UIFactory.Ink, TextAnchor.MiddleCenter);
+            v.title.name = "Title";
+            UIFactory.Place(v.title.rectTransform, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -10), new Vector2(0, 120));
+            v.sub = UIFactory.Label(root, "", 30, UIFactory.Dim, TextAnchor.UpperCenter);
+            v.sub.name = "Sub";
+            UIFactory.Place(v.sub.rectTransform, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -80), new Vector2(0, -30));
+            v.hint = UIFactory.Label(root, "クリックで進む", 24, UIFactory.Dim, TextAnchor.LowerCenter);
+            v.hint.name = "Hint";
+            UIFactory.Place(v.hint.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(0, 40), new Vector2(0, 90));
+            return v;
+        }
+
+        public static EndingView BuildEnding(Transform parent)
+        {
+            var root = Root("EndingScreen", parent);
+            var fill = root.gameObject.AddComponent<Image>();
+            fill.color = UIFactory.Rgb(0x0C, 0x10, 0x18);
+            var v = root.gameObject.AddComponent<EndingView>();
+            v.background = UIFactory.Panel(root, "Background", new Color(1, 1, 1, 0.35f), false);
+            UIFactory.Stretch(v.background.rectTransform);
+            v.background.gameObject.SetActive(false);
+
+            var col = UIFactory.Rect("Text", root);
+            UIFactory.Place(col, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-600, -260), new Vector2(600, 260));
+            v.kicker = UIFactory.Label(col, "END", 22, UIFactory.Gold, TextAnchor.UpperCenter);
+            v.kicker.name = "Kicker";
+            UIFactory.Place(v.kicker.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -40), Vector2.zero);
+            v.title = Bold(UIFactory.Label(col, "", 64, UIFactory.Ink, TextAnchor.UpperCenter));
+            v.title.name = "Title";
+            UIFactory.Place(v.title.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -150), new Vector2(0, -56));
+            var bar = UIFactory.Panel(col, "Bar", UIFactory.Gold, false);
+            UIFactory.Place(bar.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-48, -176), new Vector2(48, -173));
+            v.body = UIFactory.Label(col, "", 30, UIFactory.Sub, TextAnchor.UpperCenter);
+            v.body.name = "Body";
+            v.body.lineSpacing = 1.4f;
+            UIFactory.Stretch(v.body.rectTransform, 0, 0, 0, 210);
+
+            var b = MakeButton(root, "TitleButton", UIFactory.Gold, 30, UIFactory.OnGold, TextAnchor.MiddleCenter);
+            b.label.text = "タイトルへ";
+            b.hoverColor = UIFactory.OnGold;
+            UIFactory.Stretch(b.label.rectTransform);
+            UIFactory.Place((RectTransform)b.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-180, 90), new Vector2(180, 162));
+            v.titleButton = b.button;
+            return v;
+        }
+
+        // ───────── 小窓（新聞・カルテ・SNS） ─────────
+
+        static ModalView BuildModal(Transform parent, string name, string title, Vector2 size, Color panelColor, Color titleColor, string closeText)
+        {
+            var dim = Root(name, parent);
+            var dimImg = dim.gameObject.AddComponent<Image>();
+            dimImg.color = new Color(0, 0, 0, 0.6f);
+            var v = dim.gameObject.AddComponent<ModalView>();
+
+            v.panel = UIFactory.Panel(dim, "Panel", panelColor);
+            var prt = v.panel.rectTransform;
+            prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f);
+            prt.sizeDelta = size;
+
+            v.title = UIFactory.Label(v.panel.transform, title, 40, titleColor, TextAnchor.MiddleLeft);
+            v.title.name = "Title";
+            UIFactory.Place(v.title.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(40, -90), new Vector2(-40, -20));
+
+            var close = MakeButton(v.panel.transform, "CloseButton", UIFactory.Gold, 30, UIFactory.OnGold, TextAnchor.MiddleCenter);
+            close.label.text = closeText;
+            close.hoverColor = UIFactory.OnGold;
+            UIFactory.Stretch(close.label.rectTransform);
+            UIFactory.Place((RectTransform)close.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-180, 24), new Vector2(180, 96));
+            v.closeButton = close.button;
+            v.closeLabel = close.label;
+            return v;
+        }
+
+        static RectTransform ModalBody(ModalView v)
+        {
+            var body = UIFactory.Rect("Body", v.panel.transform);
+            UIFactory.Stretch(body, 30, 120, 30, 100);
+            return body;
+        }
+
+        public static ModalView BuildDocumentModal(Transform parent)
+        {
+            var ink = new Color(0.12f, 0.11f, 0.10f);
+            var v = BuildModal(parent, "DocumentModal", "", new Vector2(1200, 860), new Color(0.88f, 0.86f, 0.80f), ink, "閉じる");
+            var body = ModalBody(v);
+            UIFactory.VList(body.gameObject, 18, 12);
+            var rule = UIFactory.Panel(body, "Rule", ink, false);
+            UIFactory.Size(rule, 4, 4);
+            v.headline = UIFactory.Label(body, "", 72, ink, TextAnchor.MiddleLeft);
+            v.headline.name = "Headline";
+            UIFactory.Size(v.headline, 100);
+            v.body = UIFactory.Label(body, "", 30, ink);
+            v.body.name = "Text";
+            v.body.lineSpacing = 1.3f;
+            return v;
+        }
+
+        public static ModalView BuildKarteModal(Transform parent)
+        {
+            var ink = new Color(0.14f, 0.16f, 0.22f);
+            var v = BuildModal(parent, "KarteModal", "カルテ", new Vector2(1240, 900), new Color(0.93f, 0.92f, 0.88f), ink, "閉じる");
+            v.content = UIFactory.ScrollList(ModalBody(v), 14, 12);
+            v.emptyText = UIFactory.Label(v.content, "まだ何も書いていない。", 30, ink);
+            v.emptyText.name = "Empty";
+            return v;
+        }
+
+        public static ModalView BuildSnsModal(Transform parent)
+        {
+            var v = BuildModal(parent, "SnsModal", "SNS", new Vector2(820, 980), new Color(0.97f, 0.97f, 0.98f), new Color(0.1f, 0.1f, 0.12f), "スマホを置く");
+            v.content = UIFactory.ScrollList(ModalBody(v), 18, 6);
+            v.emptyText = UIFactory.Label(v.content, "新しい投稿はない。", 28, new Color(0.45f, 0.46f, 0.50f));
+            v.emptyText.name = "Empty";
+            return v;
+        }
+
+        public static KarteEntryView BuildKarteEntry(Transform parent)
+        {
+            var row = UIFactory.Rect("KarteEntry", parent);
+            UIFactory.VList(row.gameObject, 6, 0);
+            var v = row.gameObject.AddComponent<KarteEntryView>();
+            v.studentName = UIFactory.Label(row, "", 38, UIFactory.GoldDark);
+            v.studentName.name = "Name";
+            UIFactory.Size(v.studentName, 56);
+            v.notes = UIFactory.Label(row, "", 30, new Color(0.14f, 0.16f, 0.22f));
+            v.notes.name = "Notes";
+            v.notes.lineSpacing = 1.3f;
+            return v;
+        }
+
+        public static SnsPostView BuildSnsPost(Transform parent)
+        {
+            var ink = new Color(0.12f, 0.12f, 0.14f);
+            var sub = new Color(0.45f, 0.46f, 0.50f);
+            var card = UIFactory.Panel(parent, "SnsPost", Color.white, false);
+            UIFactory.VList(card.gameObject, 10, 22);
+            var v = card.gameObject.AddComponent<SnsPostView>();
+            v.author = UIFactory.Label(card.transform, "", 26, sub);
+            v.author.name = "Author";
+            v.text = UIFactory.Label(card.transform, "", 30, ink);
+            v.text.name = "Text";
+            v.photo = UIFactory.Panel(card.transform, "Photo", new Color(0.6f, 0.6f, 0.65f), false);
+            UIFactory.Size(v.photo, 260, 260);
+            v.photoCaption = UIFactory.Label(v.photo.transform, "", 24, new Color(1, 1, 1, 0.9f), TextAnchor.LowerLeft);
+            v.photoCaption.name = "Caption";
+            UIFactory.Stretch(v.photoCaption.rectTransform, 16, 12, 16, 12);
+            var nb = MakeButton(card.transform, "NoteButton", new Color(0.88f, 0.89f, 0.92f), 26, ink, TextAnchor.MiddleCenter);
+            nb.label.text = "気になる";
+            nb.hoverColor = UIFactory.GoldDark;
+            UIFactory.Stretch(nb.label.rectTransform);
+            UIFactory.Size(nb, 60);
+            v.noteButton = nb.button;
+            v.noted = UIFactory.Label(card.transform, "", 26, UIFactory.GoldDark);
+            v.noted.name = "Noted";
+            return v;
+        }
+
+        // ───────── 反応エフェクト（UI案「9.」） ─────────
+
+        public static ReactionFxView BuildReactionFx(Transform parent)
+        {
+            var root = Root("ReactionFx", parent);
+            var v = root.gameObject.AddComponent<ReactionFxView>();
+            v.dim = UIFactory.Panel(root, "Dim", new Color(0, 0, 0, 0.75f), false);
+            UIFactory.Stretch(v.dim.rectTransform);
+            v.anchor = UIFactory.Rect("Anchor", root);
+            v.anchor.anchorMin = v.anchor.anchorMax = new Vector2(0.5f, 0.5f);
+            v.anchor.sizeDelta = new Vector2(10, 10);
+            v.glow = FxImage(v.anchor, "Glow", new Color(0.89f, 0.76f, 0.50f, 0.85f), 760);
+            v.ripple = FxImage(v.anchor, "Ripple", new Color(1, 1, 1, 0.8f), 520);
+            v.chill = FxImage(v.anchor, "Chill", new Color(0.45f, 0.53f, 0.64f, 0.7f), 720);
+            v.cracks = UIFactory.Rect("Cracks", v.anchor);
+            v.cracks.sizeDelta = new Vector2(600, 600);
+            var crackColor = new Color(0.80f, 0.85f, 0.92f, 0.9f);
+            float[] angles = { 12, 58, 103, 147, 196, 241, 288, 330 };
+            float[] lengths = { 260, 190, 230, 170, 250, 200, 220, 180 };
+            for (int i = 0; i < angles.Length; i++)
+            {
+                var line = UIFactory.Panel(v.cracks, "Crack", crackColor, false);
+                var rt = line.rectTransform;
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.pivot = new Vector2(0, 0.5f);
+                rt.sizeDelta = new Vector2(lengths[i], i % 2 == 0 ? 3f : 2f);
+                rt.localRotation = Quaternion.Euler(0, 0, angles[i]);
+                rt.anchoredPosition = Vector2.zero;
+            }
+            foreach (var g in root.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
+            v.dim.gameObject.SetActive(false);
+            v.glow.gameObject.SetActive(false);
+            v.ripple.gameObject.SetActive(false);
+            v.chill.gameObject.SetActive(false);
+            v.cracks.gameObject.SetActive(false);
+            return v;
+        }
+
+        static Image FxImage(RectTransform parent, string name, Color color, float size)
+        {
+            var img = UIFactory.Panel(parent, name, color, false);
+            var rt = img.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(size, size);
+            return img;
         }
 
         // ───────── 戦況報告（UI案「6.」） ─────────

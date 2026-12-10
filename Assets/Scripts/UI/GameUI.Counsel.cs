@@ -52,10 +52,11 @@ namespace WGGA.UI
         }
 
         // counselStart: 画面を切り替える。title は履歴の見出し右、signal は最初の様子、turns は働きかけの回数（0なら出さない）
-        public void BeginCounsel(string targetName, string title, string signal, int turns)
+        public void BeginCounsel(string targetName, string title, string signal, int turns, string targetId = null)
         {
             counselMode = true;
             counselTargetName = targetName;
+            counselTargetId = targetId;
             HideDialogue();
             UIFactory.Clear(logContent);
             UIFactory.Clear(meansList);
@@ -277,6 +278,14 @@ namespace WGGA.UI
             }
             if (onClick != null) b.button.onClick.AddListener(() => onClick());
             b.SetInteractable(enabled);
+            // 立ち絵へドラッグ＆ドロップでも選べる（UI案「9.」）
+            var drag = b.GetComponent<ChoiceDrag>();
+            if (drag != null)
+            {
+                drag.dragLayer = dragLayer;
+                drag.zone = view.dropZone;
+                drag.onDropped = enabled && onClick != null ? onClick : null;
+            }
             if (b.frame != null && !enabled) UIFactory.SetFrameColor(b.frame, new Color(0.93f, 0.90f, 0.85f, 0.10f));
         }
 
@@ -307,6 +316,7 @@ namespace WGGA.UI
             }
             if (!string.IsNullOrEmpty(o.signal)) signalText.text = o.signal;
             UpdateSignalBox();
+            PlayReaction(o);
 
             BuildTabs(null);
             ShowIdleMeans();

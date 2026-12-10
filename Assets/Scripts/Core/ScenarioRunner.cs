@@ -16,6 +16,10 @@ namespace WGGA.Core
         readonly Dictionary<string, BackgroundDef> backgrounds = new Dictionary<string, BackgroundDef>();
         readonly Dictionary<string, CharacterDef> characters = new Dictionary<string, CharacterDef>();
 
+        // end 命令で渡されたエンディングの題と文（Ending シーンに出す）
+        public string EndTitle { get; private set; }
+        public string EndText { get; private set; }
+
         public ScenarioRunner(ScenarioFile file, GameState state, GameUI ui)
         {
             this.file = file;
@@ -163,7 +167,7 @@ namespace WGGA.Core
                         var who = FindCharacter(c.target);
                         // id: 点が足りないとき悪化させる戦線（front / support / defense。省くと前線）
                         state.BeginSession(c.target, c.value, c.need, c.id);
-                        ui.BeginCounsel(who != null ? who.name : c.target, c.title, c.text, c.value);
+                        ui.BeginCounsel(who != null ? who.name : c.target, c.title, c.text, c.value, c.target);
                         break;
                     }
 
@@ -243,7 +247,9 @@ namespace WGGA.Core
                     }
 
                     case "end":
-                        yield return ui.Card(c.title ?? "終", c.text);
+                        // Ending シーンへ（GameController が移す）
+                        EndTitle = c.title ?? "終";
+                        EndText = c.text;
                         yield break;
 
                     default:
