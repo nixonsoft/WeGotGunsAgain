@@ -25,10 +25,11 @@ UI はシーン（.unity）とプレハブ（.prefab）で作り、Unity エデ�
 | 各シーンの進行役 | `TitleController` / `GameController`（＋`GameUI`）/ `EndingController`（`Assets/Scripts/Core/`） |
 | 画面のプレハブ | `Assets/Resources/UI/`（GameScreen・TitleScreen・EndingScreen・ChapterCard・WarReportScreen・CourseScreen・ItemScreen・DocumentModal・KarteModal・SnsModal） |
 | 部品のプレハブ | `Assets/Resources/UI/Parts/`（吹き出し・ボタン・カード・SNS投稿・カルテ欄・反応エフェクトなど） |
-| ドラッグ＆ドロップ | `Views/ChoiceDrag.cs`（MeansButton に付く）・`Views/ChoiceDropZone.cs`（GameScreen の Counsel > DropZone）・`GameUI.Reaction.cs`（反応エフェクト） |
+| ドラッグ＆ドロップ | `Views/ChoiceDrag.cs`（MeansButton に付く）・`Views/ChoiceDropZone.cs`（GameScreen の Counsel > DropZone）・`GameUI/GameUI.Reaction.cs`（反応エフェクト） |
+| 文字・パネルなどの部品を作る共通コード | `Assets/Scripts/UI/Common/UIFactory.cs` |
 | プレハブの参照をまとめたコンポーネント | `Assets/Scripts/UI/Views/*View.cs` |
 | プレハブの最初の形を組み立てるコード | `Assets/Scripts/UI/UIBuilder.cs` |
-| 画面の動き | `Assets/Scripts/UI/GameUI*.cs`（partial class） |
+| 画面の動き | `Assets/Scripts/UI/GameUI/`（partial class を画面ごとに分割。`GameUI.<画面>.cs`） |
 | プレハブを作るエディタメニュー | `Assets/Editor/UIPrefabBaker.cs` |
 | 選択肢ポイントと判定の値 | `Assets/Scripts/Core/CounselRules.cs` |
 | UI案（デザイン） | https://claude.ai/artifact/CJA3KmXKsthZbNHnes1Bgb |
