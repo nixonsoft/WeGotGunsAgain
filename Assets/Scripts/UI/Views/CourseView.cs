@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace WGGA.UI
 {
-    // 進路の提案。プレハブ: Assets/Resources/UI/CourseScreen.prefab
+    // 進路の提案。プレハブ: Assets/Resources/UI/Popups/CourseScreen.prefab
     public class CourseView : MonoBehaviour
     {
         public Image portrait;          // 生徒の立ち絵（左）

@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace WGGA.UI
 {
-    // 所持品・アイテム使用。プレハブ: Assets/Resources/UI/ItemScreen.prefab
+    // 所持品・アイテム使用。プレハブ: Assets/Resources/UI/Popups/ItemScreen.prefab
     public class ItemScreenView : MonoBehaviour
     {
         public Text heading;

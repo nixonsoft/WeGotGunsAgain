@@ -11,7 +11,7 @@ using WGGA.UI;
 namespace WGGA.EditorTools
 {
     // メニュー「WGGA」から、UIのプレハブと3つのシーン（Title / Game / Ending）を作る。
-    //   ・プレハブは Assets/Resources/UI/（部品は UI/Parts/）。できたプレハブはエディタで自由に直してよい。
+    //   ・プレハブは Assets/Resources/UI/（画面は UI/Screens/、呼び出す画面は UI/Popups/、部品は UI/Parts/）。できたプレハブはエディタで自由に直してよい。
     //   ・シーンは Assets/Scenes/。どのシーンもプレハブを置いただけの形で、中身はエディタで直せる。
     //       Title  : カメラ・EventSystem・Canvas > TitleScreen・TitleController
     //       Game   : カメラ・EventSystem・GameScreen・Game（GameController と GameUI）

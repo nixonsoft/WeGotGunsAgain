@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace WGGA.UI
 {
-    // タイトル画面。プレハブ: Assets/Resources/UI/TitleScreen.prefab
+    // タイトル画面。プレハブ: Assets/Resources/UI/Screens/TitleScreen.prefab
     public class TitleView : MonoBehaviour
     {
         public Image background;  // Art/UI/title_bg.png があれば使う（なければカウンセリング室の背景）

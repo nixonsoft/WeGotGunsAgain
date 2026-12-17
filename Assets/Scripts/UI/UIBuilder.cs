@@ -13,16 +13,16 @@ namespace WGGA.UI
     public static class UIBuilder
     {
         // Resources/UI/ 以下のパス
-        public const string GameScreen = "GameScreen";
-        public const string TitleScreen = "TitleScreen";
-        public const string WarReportScreen = "WarReportScreen";
-        public const string CourseScreen = "CourseScreen";
-        public const string ItemScreen = "ItemScreen";
-        public const string ChapterCard = "ChapterCard";
-        public const string EndingScreen = "EndingScreen";
-        public const string DocumentModal = "DocumentModal";
-        public const string KarteModal = "KarteModal";
-        public const string SnsModal = "SnsModal";
+        public const string GameScreen = "Screens/GameScreen";
+        public const string TitleScreen = "Screens/TitleScreen";
+        public const string WarReportScreen = "Popups/WarReportScreen";
+        public const string CourseScreen = "Popups/CourseScreen";
+        public const string ItemScreen = "Popups/ItemScreen";
+        public const string ChapterCard = "Popups/ChapterCard";
+        public const string EndingScreen = "Screens/EndingScreen";
+        public const string DocumentModal = "Popups/DocumentModal";
+        public const string KarteModal = "Popups/KarteModal";
+        public const string SnsModal = "Popups/SnsModal";
         public const string SnsPost = "Parts/SnsPost";
         public const string KarteEntry = "Parts/KarteEntry";
         public const string ReactionFx = "Parts/ReactionFx";

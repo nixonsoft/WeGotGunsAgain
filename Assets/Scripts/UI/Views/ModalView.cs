@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace WGGA.UI
 {
-    // 新聞・カルテ・SNS の小窓。プレハブ: Assets/Resources/UI/DocumentModal / KarteModal / SnsModal
+    // 新聞・カルテ・SNS の小窓。プレハブ: Assets/Resources/UI/Popups/DocumentModal / KarteModal / SnsModal
     public class ModalView : MonoBehaviour
     {
         public Image panel;

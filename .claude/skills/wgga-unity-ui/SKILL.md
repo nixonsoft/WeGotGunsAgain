@@ -23,7 +23,7 @@ UI はシーン（.unity）とプレハブ（.prefab）で作り、Unity エデ�
 | シーン | `Assets/Scenes/Title.unity` `Game.unity` `Ending.unity` |
 | シーンの切り替え | `Assets/Scripts/Core/GameFlow.cs`（Title → Game → Ending → Title） |
 | 各シーンの進行役 | `TitleController` / `GameController`（＋`GameUI`）/ `EndingController`（`Assets/Scripts/Core/`） |
-| 画面のプレハブ | `Assets/Resources/UI/`（GameScreen・TitleScreen・EndingScreen・ChapterCard・WarReportScreen・CourseScreen・ItemScreen・DocumentModal・KarteModal・SnsModal） |
+| 画面のプレハブ | `Assets/Resources/UI/Screens/`（シーンに置く：GameScreen・TitleScreen・EndingScreen）・`Assets/Resources/UI/Popups/`（ゲーム中に呼び出す：ChapterCard・WarReportScreen・CourseScreen・ItemScreen・DocumentModal・KarteModal・SnsModal） |
 | 部品のプレハブ | `Assets/Resources/UI/Parts/`（吹き出し・ボタン・カード・SNS投稿・カルテ欄・反応エフェクトなど） |
 | ドラッグ＆ドロップ | `Views/ChoiceDrag.cs`（MeansButton に付く）・`Views/ChoiceDropZone.cs`（GameScreen の Counsel > DropZone）・`GameUI/GameUI.Reaction.cs`（反応エフェクト） |
 | 文字・パネルなどの部品を作る共通コード | `Assets/Scripts/UI/Common/UIFactory.cs` |

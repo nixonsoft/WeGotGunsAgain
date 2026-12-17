@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace WGGA.UI
 {
-    // ゲーム画面の土台（プレハブ: Assets/Resources/UI/GameScreen.prefab）。
+    // ゲーム画面の土台（プレハブ: Assets/Resources/UI/Screens/GameScreen.prefab）。
     // 位置や色、フォントはプレハブ上で自由に変えてよい。ここに入っている参照だけは切らないこと。
     public class GameScreenView : MonoBehaviour
     {
@@ -14,6 +14,8 @@ namespace WGGA.UI
         public Image leftShade;      // カウンセリング中に左側を暗くする
         public Text location;        // 左上の場所名
         public RectTransform characterLayer;
+        public RectTransform talkPoint;
+        public RectTransform counselPoint;
         public Button clickCatcher;  // 画面のどこを押しても会話が進む
 
         [Header("カウンセリング画面（新レイアウト）")]

@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace WGGA.UI
 {
-    // エンディング画面。プレハブ: Assets/Resources/UI/EndingScreen.prefab（シーン Ending.unity に置く）
+    // エンディング画面。プレハブ: Assets/Resources/UI/Screens/EndingScreen.prefab（シーン Ending.unity に置く）
     public class EndingView : MonoBehaviour
     {
         public Image background;  // Art/UI/ending_bg.png があれば使う

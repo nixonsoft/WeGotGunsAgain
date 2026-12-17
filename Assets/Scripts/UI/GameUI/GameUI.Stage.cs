@@ -80,9 +80,11 @@ namespace WGGA.UI
             if (art == null) art = UIFactory.LoadArt("Art/Characters/" + def.id);
             if (art != null)
             {
-                float h = 940f; // 腰から上の立ち絵を想定（キャンバスの高さ＝画面の約9割）
+                var point = counselMode ? view.counselPoint : view.talkPoint;
+                float h = point.rect.height;
                 root.sizeDelta = new Vector2(h * art.rect.width / art.rect.height, h);
-                root.anchoredPosition = new Vector2(0, lift * 0.6f);
+                root.anchorMin = root.anchorMax = point.anchorMin;
+                root.anchoredPosition = point.anchoredPosition + new Vector2(0, lift * 0.6f);
                 var img = UIFactory.Panel(root, "Art", Color.white, false);
                 img.sprite = art;
                 img.preserveAspect = true;
