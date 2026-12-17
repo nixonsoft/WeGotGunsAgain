@@ -1,38 +1,11 @@
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
-using WGGA.Core;
 using WGGA.Data;
 
 namespace WGGA.UI
 {
-    // 台詞欄と選択肢
     public partial class GameUI
     {
-        void BuildDialogue()
-        {
-            var box = UIFactory.Panel(dialogueLayer, "DialogueBox", UIFactory.PanelBg, false);
-            UIFactory.Place(box.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(60, 30), new Vector2(-60, 310));
-            dialogueBox = box.gameObject;
-
-            bodyText = UIFactory.Label(box.transform, "", 36, UIFactory.Ink);
-            UIFactory.Stretch(bodyText.rectTransform, 56, 40, 56, 40);
-
-            nextMark = UIFactory.Label(box.transform, "▼", 26, UIFactory.Dim, TextAnchor.LowerRight);
-            UIFactory.Stretch(nextMark.rectTransform, 0, 16, 28, 0);
-
-            var plate = UIFactory.Panel(dialogueLayer, "NamePlate", UIFactory.Accent, false);
-            UIFactory.Place(plate.rectTransform, Vector2.zero, Vector2.zero, new Vector2(100, 290), new Vector2(420, 356));
-            nameText = UIFactory.Label(plate.transform, "", 32, Color.white, TextAnchor.MiddleCenter);
-            UIFactory.Stretch(nameText.rectTransform);
-            namePlate = plate.gameObject;
-
-            dialogueBox.SetActive(false);
-            namePlate.SetActive(false);
-        }
-
         // ───────── 会話 ─────────
 
         public void HideDialogue()
@@ -44,6 +17,11 @@ namespace WGGA.UI
 
         public IEnumerator Say(string speakerName, string text)
         {
+            if (counselMode)
+            {
+                yield return CounselSay(speakerName, text);
+                yield break;
+            }
             dialogueBox.SetActive(true);
             bool hasName = !string.IsNullOrEmpty(speakerName);
             namePlate.SetActive(hasName);
@@ -75,6 +53,11 @@ namespace WGGA.UI
 
         public IEnumerator Choice(Option[] options, Result<int> result)
         {
+            if (counselMode)
+            {
+                yield return CounselChoice(options, result);
+                yield break;
+            }
             result.value = -1;
             nextMark.gameObject.SetActive(false);
             clickCatcher.SetActive(false);
@@ -86,8 +69,9 @@ namespace WGGA.UI
             for (int i = 0; i < options.Length; i++)
             {
                 int idx = i;
-                var b = UIFactory.Btn(list, options[i].text, 34, () => result.value = idx, new Color(0.10f, 0.11f, 0.13f, 0.95f));
-                UIFactory.Size(b, 86);
+                var b = UIPrefabs.Spawn(UIBuilder.ChoiceButton, list, UIBuilder.BuildChoiceButton);
+                b.label.text = options[i].text;
+                b.button.onClick.AddListener(() => result.value = idx);
             }
 
             while (result.value < 0) yield return null;

@@ -1,43 +1,22 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
-using WGGA.Core;
-using WGGA.Data;
 
 namespace WGGA.UI
 {
-    // 手前に開く画面の共通処理
     public partial class GameUI
     {
-        // ───────── モーダル共通 ─────────
+        // ───────── 小窓（新聞・カルテ・SNS）共通 ─────────
+        // 見た目は DocumentModal / KarteModal / SnsModal プレハブ。
 
-        RectTransform OpenModal(string title, Vector2 size, Color panelColor, Color titleColor, out RectTransform body, out GameObject root)
+        ModalView OpenModal(string path, System.Func<Transform, ModalView> build, out bool[] done)
         {
             modalCount++;
-            var dim = UIFactory.Panel(modalLayer, "Modal", new Color(0, 0, 0, 0.6f));
-            UIFactory.Stretch(dim.rectTransform);
-            root = dim.gameObject;
-
-            var panel = UIFactory.Panel(dim.transform, "Panel", panelColor);
-            var prt = panel.rectTransform;
-            prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0.5f);
-            prt.sizeDelta = size;
-
-            var t = UIFactory.Label(panel.transform, title, 40, titleColor, TextAnchor.MiddleLeft);
-            UIFactory.Place(t.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(40, -90), new Vector2(-40, -20));
-
-            body = UIFactory.Rect("Body", panel.transform);
-            UIFactory.Stretch(body, 30, 120, 30, 100);
-            return prt;
-        }
-
-        Button FooterButton(RectTransform panel, string text, Action onClick)
-        {
-            var b = UIFactory.Btn(panel, text, 30, onClick, UIFactory.Accent, Color.white);
-            UIFactory.Place((RectTransform)b.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-180, 24), new Vector2(180, 96));
-            return b;
+            var v = UIPrefabs.Spawn(path, modalLayer, build);
+            UIFactory.Stretch((RectTransform)v.transform);
+            var flag = new bool[1];
+            done = flag;
+            if (v.closeButton != null) v.closeButton.onClick.AddListener(() => flag[0] = true);
+            return v;
         }
 
         void CloseModal(GameObject root)
@@ -45,6 +24,15 @@ namespace WGGA.UI
             modalCount = Mathf.Max(0, modalCount - 1);
             Destroy(root);
             clicked = false;
+        }
+
+        T OpenScreen<T>(string path, System.Func<Transform, T> build) where T : Component
+        {
+            modalCount++;
+            var v = UIPrefabs.Spawn(path, modalLayer, build);
+            var rt = (RectTransform)v.transform;
+            UIFactory.Stretch(rt);
+            return v;
         }
     }
 }

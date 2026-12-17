@@ -1,14 +1,10 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using WGGA.Core;
-using WGGA.Data;
 
 namespace WGGA.UI
 {
-    // 右上のメニュー
     public partial class GameUI
     {
         // ───────── メニュー（カルテ・戦況・持ち物） ─────────
@@ -27,12 +23,16 @@ namespace WGGA.UI
             h.childForceExpandWidth = false;
             h.childForceExpandHeight = true;
 
-            if (state.Unlocked.Contains("karte"))
-                UIFactory.Size(UIFactory.Btn(bar, "カルテ", 28, () => StartCoroutine(Karte(null))), -1, -1, 190);
-            if (state.Unlocked.Contains("war"))
-                UIFactory.Size(UIFactory.Btn(bar, "戦況", 28, () => StartCoroutine(WarReport("戦況報告", null))), -1, -1, 190);
-            if (state.Unlocked.Contains("items"))
-                UIFactory.Size(UIFactory.Btn(bar, "持ち物", 28, () => StartCoroutine(ItemSelect(null, false, new Result<string>()))), -1, -1, 190);
+            if (state.Unlocked.Contains("karte")) MenuButton(bar, "カルテ", () => StartCoroutine(Karte(null)));
+            if (state.Unlocked.Contains("war")) MenuButton(bar, "戦況", () => StartCoroutine(WarReport("戦況報告", null, null, null, null)));
+            if (state.Unlocked.Contains("items")) MenuButton(bar, "持ち物", () => StartCoroutine(ItemSelect(null, false, new Result<string>())));
+        }
+
+        void MenuButton(Transform parent, string text, Action onClick)
+        {
+            var b = UIPrefabs.Spawn(UIBuilder.MenuButton, parent, UIBuilder.BuildMenuButton);
+            b.label.text = text;
+            b.button.onClick.AddListener(() => onClick());
         }
     }
 }

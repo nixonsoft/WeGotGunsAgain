@@ -1,66 +1,82 @@
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 using WGGA.Core;
-using WGGA.Data;
 
 namespace WGGA.UI
 {
-    // 新聞・書類と戦況報告
     public partial class GameUI
     {
         // ───────── 新聞・書類 ─────────
 
         public IEnumerator Document(string paperName, string headline, string[] lines)
         {
-            bool done = false;
-            var ink = new Color(0.12f, 0.11f, 0.10f);
-            var panel = OpenModal(paperName ?? "", new Vector2(1200, 860), new Color(0.88f, 0.86f, 0.80f), ink, out var body, out var root);
-            UIFactory.VList(body.gameObject, 18, 12);
-            var rule = UIFactory.Panel(body, "Rule", ink, false);
-            UIFactory.Size(rule, 4, 4);
-            UIFactory.Size(UIFactory.Label(body, headline ?? "", 72, ink, TextAnchor.MiddleLeft), 100);
-            if (lines != null)
-                foreach (var l in lines)
-                    UIFactory.Label(body, l, 30, ink);
-            FooterButton(panel, "閉じる", () => done = true);
-            while (!done) yield return null;
-            CloseModal(root);
+            var v = OpenModal(UIBuilder.DocumentModal, UIBuilder.BuildDocumentModal, out var done);
+            if (v.title != null) v.title.text = paperName ?? "";
+            if (v.headline != null) v.headline.text = headline ?? "";
+            if (v.body != null) v.body.text = lines != null ? string.Join("\n", lines) : "";
+            while (!done[0]) yield return null;
+            CloseModal(v.gameObject);
         }
 
         // ───────── 戦況報告 ─────────
+        // title は「戦況報告　12月3日 朝」のように書くと、全角スペースの後ろが見出しの上の小さな文字になる。
 
-        public IEnumerator WarReport(string title, string[] lines)
+        public IEnumerator WarReport(string title, string[] lines, string headline, string quote, string quoteFrom)
         {
             bool done = false;
-            var panel = OpenModal(title ?? "戦況報告", new Vector2(1240, 860), UIFactory.PanelBg, UIFactory.Ink, out var body, out var root);
-            UIFactory.VList(body.gameObject, 16, 10);
+            var v = OpenScreen(UIBuilder.WarReportScreen, UIBuilder.BuildWarReport);
 
-            for (int i = 0; i < GameState.FrontIds.Length; i++)
+            title = string.IsNullOrEmpty(title) ? "戦況報告" : title;
+            int sp = title.IndexOf('　');
+            if (v.heading != null) v.heading.text = sp > 0 ? title.Substring(0, sp) : title;
+            if (v.when != null) v.when.text = sp > 0 ? title.Substring(sp + 1) : "";
+
+            if (v.paper != null) v.paper.SetActive(!string.IsNullOrEmpty(headline));
+            if (v.headline != null) v.headline.text = headline ?? "";
+
+            for (int i = 0; i < GameState.FrontIds.Length && i < v.columns.Length; i++)
             {
-                int st = state.Fronts[GameState.FrontIds[i]];
-                var row = UIFactory.Panel(body, "Front", new Color(0.13f, 0.14f, 0.17f), false);
-                UIFactory.Size(row, 96, 96);
-                var name = UIFactory.Label(row.transform, $"{GameState.FrontNames[i]}（{GameState.FrontRoles[i]}）", 34, UIFactory.Ink, TextAnchor.MiddleLeft);
-                UIFactory.Stretch(name.rectTransform, 30, 0, 260, 0);
-                var badge = UIFactory.Panel(row.transform, "Status", UIFactory.StatusColor(st), false);
-                UIFactory.Place(badge.rectTransform, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-230, -32), new Vector2(-30, 32));
-                var bt = UIFactory.Label(badge.transform, GameState.StatusNames[st], 32, Color.white, TextAnchor.MiddleCenter);
-                UIFactory.Stretch(bt.rectTransform);
+                var col = v.columns[i];
+                if (col == null) continue;
+                string id = GameState.FrontIds[i];
+                int st = state.Fronts[id];
+                var info = state.Info(id);
+                var color = UIFactory.StatusColor(st);
+                if (col.topBar != null) col.topBar.color = color;
+                if (col.frontName != null) col.frontName.text = GameState.FrontNames[i];
+                if (col.role != null) col.role.text = GameState.FrontRoles[i];
+                if (col.status != null)
+                {
+                    col.status.text = GameState.StatusNames[st];
+                    col.status.color = color;
+                }
+                if (col.trend != null) col.trend.text = info != null ? info.trend ?? "" : "";
+                for (int k = 0; k < col.scale.Length && k < 4; k++)
+                {
+                    if (col.scale[k] != null) col.scale[k].color = k == st ? UIFactory.StatusColor(k) : new Color(0.93f, 0.90f, 0.85f, 0.08f);
+                    if (col.scaleLabels[k] != null)
+                    {
+                        col.scaleLabels[k].text = GameState.StatusNames[k];
+                        col.scaleLabels[k].color = k == st ? UIFactory.OnGold : UIFactory.Dim;
+                    }
+                }
+                if (col.report != null) col.report.text = info != null ? info.report ?? "" : "";
+                bool hasStudents = info != null && !string.IsNullOrEmpty(info.students);
+                bool hasWanted = info != null && !string.IsNullOrEmpty(info.wanted);
+                if (col.studentsRow != null) col.studentsRow.SetActive(hasStudents);
+                if (col.wantedRow != null) col.wantedRow.SetActive(hasWanted);
+                if (col.students != null) col.students.text = hasStudents ? info.students : "";
+                if (col.wanted != null) col.wanted.text = hasWanted ? info.wanted : "";
             }
 
-            if (lines != null && lines.Length > 0)
-            {
-                UIFactory.Size(UIFactory.Panel(body, "Space", new Color(0, 0, 0, 0), false), 10, 10);
-                foreach (var l in lines)
-                    UIFactory.Label(body, l, 30, UIFactory.Ink);
-            }
+            if (v.quoteRow != null) v.quoteRow.SetActive(!string.IsNullOrEmpty(quote));
+            if (v.quote != null) v.quote.text = quote ?? "";
+            if (v.quoteFrom != null && !string.IsNullOrEmpty(quoteFrom)) v.quoteFrom.text = quoteFrom;
+            if (v.extra != null) v.extra.text = lines != null ? string.Join("\n", lines) : "";
 
-            FooterButton(panel, "閉じる", () => done = true);
+            v.closeButton.onClick.AddListener(() => done = true);
             while (!done) yield return null;
-            CloseModal(root);
+            CloseModal(v.gameObject);
         }
     }
 }

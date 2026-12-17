@@ -1,59 +1,55 @@
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 using WGGA.Core;
 using WGGA.Data;
 
 namespace WGGA.UI
 {
-    // SNS
     public partial class GameUI
     {
         // ───────── SNS ─────────
 
         public IEnumerator Sns(string title, Post[] posts)
         {
-            bool done = false;
-            var panel = OpenModal(title ?? "SNS", new Vector2(820, 980), new Color(0.97f, 0.97f, 0.98f), new Color(0.1f, 0.1f, 0.12f), out var body, out var root);
-            var content = UIFactory.ScrollList(body, 18, 6);
-            var ink = new Color(0.12f, 0.12f, 0.14f);
-            var sub = new Color(0.45f, 0.46f, 0.50f);
+            var v = OpenModal(UIBuilder.SnsModal, UIBuilder.BuildSnsModal, out var done);
+            if (v.title != null && !string.IsNullOrEmpty(title)) v.title.text = title;
+            if (v.emptyText != null) v.emptyText.gameObject.SetActive(posts == null || posts.Length == 0);
 
             if (posts != null)
                 foreach (var p in posts)
                 {
-                    var card = UIFactory.Panel(content, "Post", Color.white, false);
-                    UIFactory.VList(card.gameObject, 10, 22);
-                    UIFactory.Label(card.transform, $"{p.author}　{p.handle}", 26, sub);
-                    UIFactory.Label(card.transform, p.text, 30, ink);
-                    if (!string.IsNullOrEmpty(p.photo))
+                    var post = p;
+                    var c = UIPrefabs.Spawn(UIBuilder.SnsPost, v.content, UIBuilder.BuildSnsPost);
+                    if (c.author != null) c.author.text = $"{p.author}　{p.handle}";
+                    if (c.text != null) c.text.text = p.text;
+                    bool hasPhoto = !string.IsNullOrEmpty(p.photo);
+                    if (c.photo != null)
                     {
-                        var photo = UIFactory.Panel(card.transform, "Photo", UIFactory.Hex(p.photoColor, new Color(0.6f, 0.6f, 0.65f)), false);
-                        UIFactory.Size(photo, 260, 260);
-                        var cap = UIFactory.Label(photo.transform, "［写真］" + p.photo, 24, new Color(1, 1, 1, 0.9f), TextAnchor.LowerLeft);
-                        UIFactory.Stretch(cap.rectTransform, 16, 12, 16, 12);
+                        c.photo.gameObject.SetActive(hasPhoto);
+                        if (hasPhoto) c.photo.color = UIFactory.Hex(p.photoColor, c.photo.color);
                     }
-                    if (!string.IsNullOrEmpty(p.noteText))
+                    if (c.photoCaption != null) c.photoCaption.text = hasPhoto ? "［写真］" + p.photo : "";
+                    bool canNote = !string.IsNullOrEmpty(p.noteText);
+                    if (c.noted != null) c.noted.gameObject.SetActive(false);
+                    if (c.noteButton != null)
                     {
-                        var post = p;
-                        var holder = UIFactory.Rect("NoteHolder", card.transform);
-                        UIFactory.VList(holder.gameObject, 0, 0);
-                        Button btn = null;
-                        btn = UIFactory.Btn(holder, "気になる", 26, () =>
+                        c.noteButton.gameObject.SetActive(canNote);
+                        var card = c;
+                        c.noteButton.onClick.AddListener(() =>
                         {
                             state.AddNote(post.noteTarget, post.noteText);
-                            Destroy(btn.gameObject);
-                            UIFactory.Label(holder, "（カルテに書き留めた）" + post.noteText, 26, UIFactory.Accent);
-                        }, new Color(0.88f, 0.89f, 0.92f), ink);
-                        UIFactory.Size(btn, 60);
+                            card.noteButton.gameObject.SetActive(false);
+                            if (card.noted != null)
+                            {
+                                card.noted.text = "（カルテに書き留めた）" + post.noteText;
+                                card.noted.gameObject.SetActive(true);
+                            }
+                        });
                     }
                 }
 
-            FooterButton(panel, "スマホを置く", () => done = true);
-            while (!done) yield return null;
-            CloseModal(root);
+            while (!done[0]) yield return null;
+            CloseModal(v.gameObject);
         }
     }
 }

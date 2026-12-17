@@ -16,6 +16,10 @@ namespace WGGA.Core
         readonly Dictionary<string, BackgroundDef> backgrounds = new Dictionary<string, BackgroundDef>();
         readonly Dictionary<string, CharacterDef> characters = new Dictionary<string, CharacterDef>();
 
+        // end 命令で渡されたエンディングの題と文（Ending シーンに出す）
+        public string EndTitle { get; private set; }
+        public string EndText { get; private set; }
+
         public ScenarioRunner(ScenarioFile file, GameState state, GameUI ui)
         {
             this.file = file;
@@ -103,6 +107,8 @@ namespace WGGA.Core
                         var o = c.options[r.value];
                         Debug.Log($"[選択] {o.text}");
                         Apply(o.effects);
+                        int got = state.AddPoints(o.student, o.assistant, o.taboo);
+                        ui.ShowPoints(got, o.assistant, o.taboo);
                         jumpTo = o.jump;
                         break;
                     }
@@ -147,11 +153,47 @@ namespace WGGA.Core
 
                     case "war":
                         if (c.fronts != null)
-                            foreach (var f in c.fronts) state.SetFront(f.front, f.status);
+                            foreach (var f in c.fronts) state.ApplyFront(f);
                         break;
 
                     case "warReport":
-                        yield return ui.WarReport(c.title, c.lines);
+                        ui.HideDialogue();
+                        yield return ui.WarReport(c.title, c.lines, c.headline, c.quote, c.quoteFrom);
+                        break;
+
+                    case "counselStart":
+                    {
+                        // カウンセリング画面（左上に手段、左下に今日の会話、右に立ち絵）に切り替える
+                        var who = FindCharacter(c.target);
+                        // id: 点が足りないとき悪化させる戦線（front / support / defense。省くと前線）
+                        state.BeginSession(c.target, c.value, c.need, c.id);
+                        ui.BeginCounsel(who != null ? who.name : c.target, c.title, c.text, c.value, c.target);
+                        break;
+                    }
+
+                    case "counselEnd":
+                    {
+                        var res = state.EndSession();
+                        if (res != null)
+                        {
+                            var who = FindCharacter(res.target);
+                            yield return ui.SessionResultCard(who != null ? who.name : res.target, res);
+                        }
+                        ui.EndCounsel();
+                        break;
+                    }
+
+                    case "dayEnd":
+                    {
+                        // その日の面談の合計で判定。jump: 謀反エンドの飛び先
+                        var res = state.EndDay(c.need, c.id);
+                        yield return ui.DayResultCard(res);
+                        if (res.rebellion) jumpTo = c.jump;
+                        break;
+                    }
+
+                    case "signal":
+                        ui.SetSignal(c.text);
                         break;
 
                     case "doc":
@@ -196,7 +238,7 @@ namespace WGGA.Core
                         var who = FindCharacter(c.target);
                         var r = new Result<int>();
                         ui.HideDialogue();
-                        yield return ui.Course(who != null ? who.name : c.target, c.text, c.options, r);
+                        yield return ui.Course(c.target, who != null ? who.name : c.target, c.title, c.text, c.options, r);
                         var o = c.options[r.value];
                         state.SetString(string.IsNullOrEmpty(c.var) ? "course_" + c.target : c.var, o.value ?? o.text);
                         Apply(o.effects);
@@ -205,7 +247,9 @@ namespace WGGA.Core
                     }
 
                     case "end":
-                        yield return ui.Card(c.title ?? "終", c.text);
+                        // Ending シーンへ（GameController が移す）
+                        EndTitle = c.title ?? "終";
+                        EndText = c.text;
                         yield break;
 
                     default:

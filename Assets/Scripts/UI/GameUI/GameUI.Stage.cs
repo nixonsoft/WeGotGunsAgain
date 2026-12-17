@@ -1,14 +1,8 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
-using WGGA.Core;
 using WGGA.Data;
 
 namespace WGGA.UI
 {
-    // 背景と立ち絵
     public partial class GameUI
     {
         // ───────── 舞台 ─────────
@@ -18,10 +12,12 @@ namespace WGGA.UI
             foreach (var kv in charViews) Destroy(kv.Value.gameObject);
             charViews.Clear();
             locationText.text = "";
-            bgImage.sprite = UIFactory.White;
+            bgImage.sprite = null;
             bgImage.color = new Color(0.1f, 0.1f, 0.12f);
             bgAccent.gameObject.SetActive(true);
             bgAccent.color = new Color(0.15f, 0.15f, 0.17f);
+            charPose.Clear();
+            EndCounsel();
             HideDialogue();
             UIFactory.Clear(choiceLayer);
             UIFactory.Clear(modalLayer);
@@ -43,7 +39,7 @@ namespace WGGA.UI
                 bgAccent.gameObject.SetActive(false);
                 return;
             }
-            bgImage.sprite = UIFactory.White;
+            bgImage.sprite = null;
             bgAccent.gameObject.SetActive(true);
             bgImage.color = UIFactory.Hex(bg.color, new Color(0.1f, 0.1f, 0.12f));
             bgAccent.color = UIFactory.Hex(bg.accent, bgImage.color * 1.2f);
@@ -52,6 +48,7 @@ namespace WGGA.UI
         public void ShowCharacter(CharacterDef def, string pos, string face)
         {
             HideCharacter(def.id);
+            charPose[def.id] = new[] { pos, face };
             float x = 0.5f;
             float lift = 0f;
             switch (pos)
@@ -59,6 +56,16 @@ namespace WGGA.UI
                 case "left": x = 0.27f; break;
                 case "right": x = 0.73f; break;
                 case "high": lift = 150f; break; // 手すり越しに見上げる構図
+            }
+            if (counselMode)
+            {
+                // カウンセリング画面では、左に「手段」と会話履歴があるので右側に寄せる
+                switch (pos)
+                {
+                    case "left": x = 0.55f; break;
+                    case "right": x = 0.85f; break;
+                    default: x = 0.68f; break;
+                }
             }
 
             var root = UIFactory.Rect("Char_" + def.id, charLayer);
@@ -119,12 +126,14 @@ namespace WGGA.UI
             {
                 foreach (var kv in charViews) Destroy(kv.Value.gameObject);
                 charViews.Clear();
+                charPose.Clear();
                 return;
             }
             if (id != null && charViews.TryGetValue(id, out var rt))
             {
                 Destroy(rt.gameObject);
                 charViews.Remove(id);
+                charPose.Remove(id);
             }
         }
     }

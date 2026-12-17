@@ -13,17 +13,19 @@ namespace WGGA.UI
         public T value;
     }
 
-    // 画面をすべてコードで組み立てる。シーンやプレハブの準備は不要。
-    // このファイルは土台。各画面は GameUI.*.cs に分けてある。
+    // 画面の動き（会話・選択肢・メニューなど）。見た目は UI/ のプレハブ（なければ UIBuilder が組み立てる）。
     public partial class GameUI : MonoBehaviour
     {
         const float TypeSpeed = 45f; // 1秒あたりの文字数
 
-        RectTransform canvasRt, stageLayer, charLayer, dialogueLayer, choiceLayer, menuLayer, modalLayer, cardLayer;
+        GameScreenView view;
+        RectTransform canvasRt, stageLayer, charLayer, choiceLayer, menuLayer, modalLayer, cardLayer, fxLayer, dragLayer;
         Image bgImage, bgAccent;
         Text locationText, nameText, bodyText, nextMark;
         GameObject namePlate, dialogueBox, clickCatcher;
         readonly Dictionary<string, RectTransform> charViews = new Dictionary<string, RectTransform>();
+        readonly Dictionary<string, string[]> charPose = new Dictionary<string, string[]>(); // id -> {pos, face}
+        Text activeNext; // いま点滅させている「▼」
 
         bool clicked;
         int modalCount;
@@ -32,62 +34,66 @@ namespace WGGA.UI
         Func<string, CharacterDef> findChar;
         Func<string, ItemDef> findItem;
 
-        public void Build(GameState s, Func<string, CharacterDef> charLookup, Func<string, ItemDef> itemLookup)
+        // screen: Game シーンに置いた GameScreen（プレハブのインスタンス）。
+        public void Build(GameState s, Func<string, CharacterDef> charLookup, Func<string, ItemDef> itemLookup, GameScreenView screen = null)
         {
             state = s;
             findChar = charLookup;
             findItem = itemLookup;
             UIFactory.Init();
 
-            var canvasGo = new GameObject("Canvas", typeof(RectTransform));
-            canvasGo.transform.SetParent(transform, false);
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvasGo.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-            scaler.matchWidthOrHeight = 0.5f;
-            canvasGo.AddComponent<GraphicRaycaster>();
-            canvasRt = (RectTransform)canvasGo.transform;
+            // ふつうは Game シーンに置いた GameScreen を使う。置き忘れたときだけプレハブから出す。
+            if (screen == null) screen = FindAnyObjectByType<GameScreenView>();
+            view = screen != null ? screen : UIPrefabs.Spawn(UIBuilder.GameScreen, transform, UIBuilder.BuildGameScreen);
+            UIFactory.ApplyFont(view.gameObject);
+            canvasRt = (RectTransform)view.transform;
+            stageLayer = view.stageLayer;
+            bgImage = view.background;
+            bgAccent = view.floor;
+            locationText = view.location;
+            charLayer = view.characterLayer;
+            clickCatcher = view.clickCatcher.gameObject;
+            view.clickCatcher.onClick.RemoveAllListeners();
+            view.clickCatcher.onClick.AddListener(() => clicked = true);
+            dialogueBox = view.dialogueBox;
+            bodyText = view.body;
+            nextMark = view.next;
+            namePlate = view.namePlate;
+            nameText = view.speaker;
+            choiceLayer = view.choiceLayer;
+            menuLayer = view.menuLayer;
+            modalLayer = view.modalLayer;
+            cardLayer = view.cardLayer;
+            fxLayer = view.fxLayer != null ? view.fxLayer : cardLayer;
+            dragLayer = view.dragLayer != null ? view.dragLayer : cardLayer;
+            InitCounsel();
 
-            stageLayer = Layer("Stage");
-            bgImage = UIFactory.Panel(stageLayer, "Background", new Color(0.1f, 0.1f, 0.12f), false);
-            UIFactory.Stretch(bgImage.rectTransform);
-            bgAccent = UIFactory.Panel(stageLayer, "Floor", new Color(0.15f, 0.15f, 0.17f), false);
-            UIFactory.Place(bgAccent.rectTransform, Vector2.zero, new Vector2(1, 0.32f), Vector2.zero, Vector2.zero);
-            charLayer = Layer("Characters");
-            locationText = UIFactory.Label(stageLayer, "", 30, UIFactory.Ink);
-            UIFactory.Place(locationText.rectTransform, new Vector2(0, 1), new Vector2(0.6f, 1), new Vector2(40, -90), new Vector2(0, -30));
-            locationText.transform.SetAsLastSibling();
-
-            // 画面のどこをクリックしても会話が進むようにする
-            var catcher = UIFactory.Panel(canvasRt, "ClickCatcher", new Color(0, 0, 0, 0));
-            UIFactory.Stretch(catcher.rectTransform);
-            var cb = catcher.gameObject.AddComponent<Button>();
-            cb.transition = Selectable.Transition.None;
-            cb.onClick.AddListener(() => clicked = true);
-            clickCatcher = catcher.gameObject;
-
-            dialogueLayer = Layer("Dialogue");
-            BuildDialogue();
-            choiceLayer = Layer("Choices");
-            menuLayer = Layer("Menu");
-            modalLayer = Layer("Modals");
-            cardLayer = Layer("Cards");
-            RefreshMenu();
-        }
-
-        RectTransform Layer(string name)
-        {
-            var rt = UIFactory.Rect(name, canvasRt);
-            UIFactory.Stretch(rt);
-            return rt;
+            // 前回の遊びで残ったものを片づける（シーンに置いた画面を使い回すとき）
+            UIFactory.Clear(charLayer);
+            UIFactory.Clear(cardLayer);
+            ResetStage();
         }
 
         void Update()
         {
-            if (nextMark != null && nextMark.gameObject.activeSelf)
-                nextMark.color = new Color(UIFactory.Dim.r, UIFactory.Dim.g, UIFactory.Dim.b, 0.4f + 0.6f * Mathf.PingPong(Time.unscaledTime * 1.5f, 1f));
+            var mark = activeNext != null ? activeNext : nextMark;
+            if (mark != null && mark.gameObject.activeSelf)
+                mark.color = new Color(mark.color.r, mark.color.g, mark.color.b, 0.4f + 0.6f * Mathf.PingPong(Time.unscaledTime * 1.5f, 1f));
+        }
+
+        // ───────── 章扉 ─────────
+
+        public IEnumerator Card(string title, string sub)
+        {
+            HideDialogue();
+            bool done = false;
+            var v = UIPrefabs.Spawn(UIBuilder.ChapterCard, cardLayer, UIBuilder.BuildCard);
+            UIFactory.Stretch((RectTransform)v.transform);
+            if (v.title != null) v.title.text = title ?? "";
+            if (v.sub != null) v.sub.text = sub ?? "";
+            v.button.onClick.AddListener(() => done = true);
+            while (!done) yield return null;
+            Destroy(v.gameObject);
         }
     }
 }
